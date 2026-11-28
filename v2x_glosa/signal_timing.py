@@ -6,7 +6,7 @@ a programot (egyszer, mert fix idejű) és lépésenként az aktuális fázist.
 
 from __future__ import annotations
 
-import traci
+from v2x_glosa.sim import traci
 
 from v2x_glosa.glosa import GreenWindow
 

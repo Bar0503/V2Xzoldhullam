@@ -1,4 +1,4 @@
-from v2x_glosa.v2x import EquipmentAssigner, V2XState, assign_to_nearest, classify
+from v2x_glosa.v2x import EquipmentAssigner, V2XState, assign_serving, assign_to_nearest, classify
 
 
 def test_classify_states() -> None:
@@ -12,6 +12,15 @@ def test_assign_to_nearest_picks_closer_rsu_in_overlap() -> None:
     positions = {"A": (0.0, 0.0), "B": (300.0, 0.0)}
     coverage = {"A": {"v1": (100.0, 0.0), "v2": (180.0, 0.0)}, "B": {"v2": (180.0, 0.0)}}
     assert assign_to_nearest(coverage, positions) == {"v1": "A", "v2": "B"}
+
+
+def test_assign_serving_prefers_rsu_of_next_light() -> None:
+    # v1 épp elhagyta A-t (közelebb van A-hoz), de a következő lámpája B: B szolgálja ki
+    positions = {"A": (0.0, 0.0), "B": (250.0, 0.0)}
+    coverage = {"A": {"v1": (100.0, 0.0), "v2": (50.0, 0.0)}, "B": {"v1": (100.0, 0.0)}}
+    rsu_tls = {"A": "tlsA", "B": "tlsB"}
+    serving = assign_serving(coverage, positions, rsu_tls, {"v1": "tlsB", "v2": None})
+    assert serving == {"v1": "B", "v2": "A"}  # v2-nek nincs következő lámpája: a legközelebbi
 
 
 def test_assign_to_nearest_empty() -> None:

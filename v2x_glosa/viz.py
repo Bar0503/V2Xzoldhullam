@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 
-import traci
+from v2x_glosa.sim import traci
 
 from v2x_glosa.config import Color, VizConfig
 from v2x_glosa.glosa import Advice, GlosaState

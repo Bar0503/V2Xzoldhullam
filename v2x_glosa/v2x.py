@@ -12,7 +12,7 @@ import random
 from collections.abc import Callable, Iterable
 from enum import Enum
 
-import traci
+from v2x_glosa.sim import traci
 import traci.constants as tc
 
 from v2x_glosa.rsu import Point, Rsu
@@ -49,6 +49,42 @@ def assign_to_nearest(coverage: Coverage, rsu_positions: dict[str, Point]) -> di
             if veh_id not in best or dist < best[veh_id][0]:
                 best[veh_id] = (dist, rsu_id)
     return {veh_id: rsu_id for veh_id, (_, rsu_id) in best.items()}
+
+
+def assign_serving(
+    coverage: Coverage,
+    rsu_positions: dict[str, Point],
+    rsu_tls: dict[str, str],
+    next_tls: dict[str, str | None],
+) -> dict[str, str]:
+    """Kiszolgáló RSU járművenként: a következő lámpájához tartozó RSU, ha annak a körében van, különben a legközelebbi.
+
+    Átfedő köröknél (a Füredi úton 250 m-es lámpaköz, 200 m-es hatótáv) a legközelebbi RSU gyakran
+    a már elhagyott lámpáé; annak az információja a jármű számára haszontalan.
+    """
+    serving = assign_to_nearest(coverage, rsu_positions)
+    for rsu_id, vehicles in coverage.items():
+        for veh_id in vehicles:
+            if next_tls.get(veh_id) == rsu_tls[rsu_id]:
+                serving[veh_id] = rsu_id
+    return serving
+
+
+class MessageChannel:
+    """Zavart kommunikáció: üzenetenkénti csomagvesztés és fix késleltetés (seed-elt, determinisztikus).
+
+    Késleltetés: az RSU üzenete „a váltás X s múlva” formában utazik. Ha `delay_s` másodperc alatt ér
+    célba, és a jármű nem korrigál, akkor a zöld ablakokat `delay_s`-mal későbbre várja (naiv vevő).
+    """
+
+    def __init__(self, packet_loss: float, delay_s: float, seed: int) -> None:
+        self._packet_loss = packet_loss
+        self.delay_s = delay_s
+        self._rng = random.Random(seed)
+
+    def delivered(self) -> bool:
+        """Megérkezett-e a mostani üzenet. Veszteség nélkül nem húz véletlenszámot (a sorozat stabil)."""
+        return self._packet_loss <= 0.0 or self._rng.random() >= self._packet_loss
 
 
 class EquipmentAssigner:

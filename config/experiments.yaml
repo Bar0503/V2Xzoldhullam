@@ -1,0 +1,36 @@
+# Kísérleti mátrix (M5). Futtatás: python experiments/run_batch.py
+# Minden forgatókönyvben a listás paraméterek minden kombinációja fut, mindegyik minden seed-del.
+# A nem megadott paraméterek a config/default.yaml értékei.
+#   penetration: V2X-es járművek aránya | range_m: RSU-hatótáv | v_min: glosa.min_speed
+#   packet_loss / delay_steps: zavart kommunikáció | builtin: a SUMO device.glosa-ja a saját helyett
+
+seeds: [1, 2, 3, 4, 5]
+
+# FCD csak ezekben a futásokban (a tér–idő ábrához, M6); a többiben kimarad, hogy kicsi maradjon a kimenet
+fcd_runs:
+  - {scenario: S0, seed: 1}
+  - {scenario: S1, penetration: 1.0, seed: 1}
+  - {scenario: S1_vmin3, penetration: 1.0, seed: 1}
+
+scenarios:
+  S0:                       # alapeset: nincs V2X
+    penetration: [0.0]
+  S1:                       # penetrációs sor, saját GLOSA, v_min 5 m/s (a terv szerint)
+    penetration: [0.25, 0.5, 0.75, 1.0]
+  S1_vmin3:                 # ugyanez v_min 3 m/s-mal (M3/M4 tanulsága)
+    penetration: [0.25, 0.5, 0.75, 1.0]
+    v_min: [3.0]
+  S2:                       # hatótáv, 50% penetrációnál
+    penetration: [0.5]
+    range_m: [100.0, 200.0, 300.0]
+  S3:                       # zavart kommunikáció, 100% penetrációnál
+    penetration: [1.0]
+    packet_loss: [0.0, 0.2]
+    delay_steps: [0, 2]
+  S4:                       # referencia: beépített device.glosa, azonos penetrációkkal
+    penetration: [0.25, 0.5, 0.75, 1.0]
+    builtin: [true]
+  S4_vmin3:
+    penetration: [0.25, 0.5, 0.75, 1.0]
+    v_min: [3.0]
+    builtin: [true]

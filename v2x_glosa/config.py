@@ -33,6 +33,8 @@ class V2XConfig:
     penetration: float
     range_m: float
     v2x_type: str
+    packet_loss: float
+    delay_steps: int
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,7 @@ class RsuConfig:
 @dataclass(frozen=True)
 class GlosaConfig:
     enabled: bool
+    builtin: bool
     min_speed: float
     max_speed_factor: float
     horizon_cycles: float
@@ -106,10 +109,17 @@ def config_from_dict(raw: dict[str, Any]) -> Config:
     cfg = Config(
         scenario=ScenarioConfig(Path(scen["sumocfg"]), Path(scen["net_file"]), str(scen["corridor_street"])),
         simulation=SimulationConfig(int(sim["seed"]), float(sim["end_s"]), int(sim["gui_delay_ms"])),
-        v2x=V2XConfig(float(v2x["penetration"]), float(v2x["range_m"]), str(v2x["v2x_type"])),
+        v2x=V2XConfig(
+            float(v2x["penetration"]),
+            float(v2x["range_m"]),
+            str(v2x["v2x_type"]),
+            float(v2x["packet_loss"]),
+            int(v2x["delay_steps"]),
+        ),
         rsu=RsuConfig(str(rsu["scope"])),
         glosa=GlosaConfig(
             bool(gl["enabled"]),
+            bool(gl["builtin"]),
             float(gl["min_speed"]),
             float(gl["max_speed_factor"]),
             float(gl["horizon_cycles"]),
@@ -135,6 +145,10 @@ def config_from_dict(raw: dict[str, Any]) -> Config:
         raise ValueError(f"v2x.penetration 0 és 1 között legyen, kaptam: {cfg.v2x.penetration}")
     if cfg.v2x.range_m <= 0:
         raise ValueError(f"v2x.range_m pozitív legyen, kaptam: {cfg.v2x.range_m}")
+    if not 0.0 <= cfg.v2x.packet_loss <= 1.0:
+        raise ValueError(f"v2x.packet_loss 0 és 1 között legyen, kaptam: {cfg.v2x.packet_loss}")
+    if cfg.v2x.delay_steps < 0:
+        raise ValueError(f"v2x.delay_steps nem lehet negatív, kaptam: {cfg.v2x.delay_steps}")
     if not 0 < cfg.glosa.min_speed:
         raise ValueError(f"glosa.min_speed pozitív legyen, kaptam: {cfg.glosa.min_speed}")
     if cfg.rsu.scope not in VALID_SCOPES:

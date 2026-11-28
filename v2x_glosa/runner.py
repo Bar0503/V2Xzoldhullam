@@ -17,24 +17,33 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import traci
+from v2x_glosa.sim import traci
 import yaml
 
-from v2x_glosa.advisor import GlosaAdvisor
+from v2x_glosa.advisor import GlosaAdvisor, upcoming_tls
 from v2x_glosa.config import DEFAULT_CONFIG, Config, load_config
 from v2x_glosa.glosa import GlosaState
 from v2x_glosa.metrics import (
-    GreenArrivalCollector,
+    CorridorCollector,
     RunMetrics,
     green_arrival_rate,
     mean_accel_std,
     summarize_tripinfo,
 )
 from v2x_glosa.rsu import place_rsus
-from v2x_glosa.v2x import EquipmentAssigner, V2XNetwork, V2XState, assign_to_nearest
+from v2x_glosa.sim import USE_LIBSUMO
+from v2x_glosa.v2x import (
+    EquipmentAssigner,
+    MessageChannel,
+    V2XNetwork,
+    V2XState,
+    assign_serving,
+    assign_to_nearest,
+)
 from v2x_glosa.viz import DisplayState, V2XViz
 
 TRACK_ZOOM = 800.0  # a követett jármű nagyítása a GUI-ban
+CHANNEL_SEED_OFFSET = 1000  # a csomagvesztés véletlensorozata független a felszereltségétől
 
 
 @dataclass
@@ -55,19 +64,31 @@ def build_command(cfg: Config, gui: bool, extra_args: list[str] | None = None) -
     return cmd + (extra_args or [])
 
 
-def run_dir(cfg: Config, scenario: str) -> Path:
-    """Kimeneti mappa egy futáshoz: output/<forgatókönyv>/p<penetráció>/s<seed>/."""
-    return cfg.measurement.output_root / scenario / f"p{cfg.v2x.penetration:.2f}" / f"s{cfg.simulation.seed}"
+def run_dir(cfg: Config, scenario: str, variant: str | None = None) -> Path:
+    """Kimeneti mappa: output/<forgatókönyv>/<változat>/s<seed>/; a változat alapból p<penetráció>."""
+    variant = variant or f"p{cfg.v2x.penetration:.2f}"
+    return cfg.measurement.output_root / scenario / variant / f"s{cfg.simulation.seed}"
 
 
-def recording_args(cfg: Config, out: Path) -> list[str]:
-    """SUMO-kimenetek a méréshez: tripinfo emissziókkal, és a folyosóra szűrt FCD gyorsulással."""
+def recording_args(cfg: Config, out: Path, fcd: bool) -> list[str]:
+    """SUMO-kimenetek a méréshez: tripinfo emissziókkal; opcionálisan a folyosóra szűrt FCD (tér–idő ábrához)."""
+    args = ["--tripinfo-output", str(out / "tripinfo.xml"), "--device.emissions.probability", "1"]
+    if fcd:
+        args += [
+            "--fcd-output", str(out / "fcd.xml"),
+            "--fcd-output.acceleration",
+            "--fcd-output.filter-edges.input-file", str(cfg.measurement.corridor_edges),
+        ]  # fmt: skip
+    return args
+
+
+def builtin_glosa_args(cfg: Config) -> list[str]:
+    """A SUMO beépített GLOSA-eszköze (S4 referencia), a saját algoritmussal azonos paraméterekkel."""
     return [
-        "--tripinfo-output", str(out / "tripinfo.xml"),
-        "--device.emissions.probability", "1",
-        "--fcd-output", str(out / "fcd.xml"),
-        "--fcd-output.acceleration",
-        "--fcd-output.filter-edges.input-file", str(cfg.measurement.corridor_edges),
+        "--device.glosa.probability", str(cfg.v2x.penetration),
+        "--device.glosa.range", str(cfg.v2x.range_m),
+        "--device.glosa.min-speed", str(cfg.glosa.min_speed),
+        "--device.glosa.max-speedfactor", str(cfg.glosa.max_speed_factor),
     ]  # fmt: skip
 
 
@@ -92,27 +113,44 @@ def run(
     track: str | None = None,
     extra_args: list[str] | None = None,
     record: str | None = None,
+    variant: str | None = None,
+    fcd: bool = True,
+    verbose: bool = True,
 ) -> RunSummary:
+    if gui and USE_LIBSUMO:
+        raise SystemExit("A GUI-hoz TraCI kell: futtasd V2X_LIBSUMO nélkül")
     rsus = place_rsus(cfg.scenario.net_file, cfg.rsu.scope, cfg.scenario.corridor_street)
-    print(f"{len(rsus)} RSU ({cfg.rsu.scope}): " + ", ".join(f"{r.rsu_id}={r.tls_id}" for r in rsus))
+    if verbose:
+        print(f"{len(rsus)} RSU ({cfg.rsu.scope}): " + ", ".join(f"{r.rsu_id}={r.tls_id}" for r in rsus))
 
-    out = run_dir(cfg, record) if record else None
+    extra_args = list(extra_args or [])
+    out = run_dir(cfg, record, variant) if record else None
     if out:
         out.mkdir(parents=True, exist_ok=True)
         (out / "params.yaml").write_text(yaml.safe_dump(config_to_dict(cfg), allow_unicode=True), encoding="utf-8")
-        extra_args = (extra_args or []) + recording_args(cfg, out)
+        extra_args += recording_args(cfg, out, fcd)
+    if cfg.glosa.builtin:
+        extra_args += builtin_glosa_args(cfg)
     m = cfg.measurement
     collector = (
-        GreenArrivalCollector({r.tls_id for r in rsus}, m.corridor_prefix, m.approach_m, m.stop_speed) if out else None
+        CorridorCollector({r.tls_id for r in rsus}, m.corridor_prefix, m.approach_m, m.stop_speed) if out else None
     )
+    own_glosa = cfg.glosa.enabled and not cfg.glosa.builtin
+    # beépített GLOSA mellett a saját V2X-felszerelést kikapcsoljuk, hogy a két rendszer ne keveredjen
+    own_penetration = 0.0 if cfg.glosa.builtin else cfg.v2x.penetration
 
     traci.start(build_command(cfg, gui, extra_args))
     summary = RunSummary()
     try:
         network = V2XNetwork(rsus, cfg.v2x.range_m)
         network.setup()
-        assigner = EquipmentAssigner(cfg.v2x.penetration, cfg.simulation.seed, cfg.v2x.v2x_type)
-        advisor = GlosaAdvisor(rsus, cfg.glosa) if cfg.glosa.enabled else None
+        assigner = EquipmentAssigner(own_penetration, cfg.simulation.seed, cfg.v2x.v2x_type)
+        channel = MessageChannel(
+            cfg.v2x.packet_loss,
+            cfg.v2x.delay_steps * traci.simulation.getDeltaT(),
+            cfg.simulation.seed + CHANNEL_SEED_OFFSET,
+        )
+        advisor = GlosaAdvisor(rsus, cfg.glosa, channel) if own_glosa else None
         if advisor:
             advisor.setup()
         viz = V2XViz(rsus, cfg.v2x.range_m, cfg.viz) if gui else None
@@ -129,8 +167,15 @@ def run(
                 advisor.forget(arrived)  # célba ért járműnek már nem küldünk parancsot
 
             coverage = network.coverage(assigner.equipped)
-            serving = assign_to_nearest(coverage, network.rsu_positions)
-            advices = advisor.step(serving) if advisor else {}
+            if advisor:
+                covered = {veh_id for vehicles in coverage.values() for veh_id in vehicles}
+                upcoming = upcoming_tls(covered)
+                next_tls = {v: (u.tls_id if u else None) for v, u in upcoming.items()}
+                serving = assign_serving(coverage, network.rsu_positions, advisor.rsu_tls, next_tls)
+                advices = advisor.step(serving, upcoming)
+            else:
+                serving = assign_to_nearest(coverage, network.rsu_positions)
+                advices = {}
 
             if viz:
                 states: dict[str, DisplayState] = {
@@ -157,13 +202,14 @@ def run(
         trip = summarize_tripinfo(out / "tripinfo.xml", m.corridor_prefix, m.fuel_density_g_per_l)
         metrics = RunMetrics(
             **trip,
-            accel_std_ms2=mean_accel_std(out / "fcd.xml", m.corridor_prefix),
+            accel_std_ms2=mean_accel_std(collector.accelerations),
             green_arrival_rate=green_arrival_rate(collector.passages),
             passages=len(collector.passages),
         )
         metrics.to_json(out / "metrics.json")
         summary.metrics = metrics
-        print(f"Mérés mentve: {out}")
+        if verbose:
+            print(f"Mérés mentve: {out}")
     return summary
 
 
@@ -177,6 +223,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--track", help="GUI-ban ezt a járművet követi a kamera (pl. corridor_EB.20)")
     parser.add_argument("--seed", type=int, help="felülírja: simulation.seed")
     parser.add_argument("--v-min", type=float, dest="v_min", help="felülírja: glosa.min_speed (m/s)")
+    parser.add_argument("--builtin", action="store_true", help="a SUMO beépített device.glosa-ja a saját helyett")
+    parser.add_argument("--no-fcd", action="store_true", help="méréskor ne írjon FCD-t (kisebb kimenet)")
     parser.add_argument("--record", metavar="FORGATÓKÖNYV", help="mérés: kimenetek az output/<név>/... mappába")
     return parser.parse_args()
 
@@ -194,7 +242,9 @@ def main() -> None:
         cfg = dataclasses.replace(cfg, glosa=dataclasses.replace(cfg.glosa, enabled=False))
     if args.v_min is not None:
         cfg = dataclasses.replace(cfg, glosa=dataclasses.replace(cfg.glosa, min_speed=args.v_min))
-    summary = run(cfg, args.gui, track=args.track, record=args.record)
+    if args.builtin:
+        cfg = dataclasses.replace(cfg, glosa=dataclasses.replace(cfg.glosa, builtin=True))
+    summary = run(cfg, args.gui, track=args.track, record=args.record, fcd=not args.no_fcd)
     print(
         f"Lépések: {summary.steps} | V2X-es jármű: {summary.equipped_total} | "
         f"egyszerre kiszolgált max.: {summary.max_served} | "

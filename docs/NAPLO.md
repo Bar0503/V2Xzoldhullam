@@ -76,3 +76,12 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Commitok:** `85f7ff4` – `M4: mérés (tripinfo, emisszió, FCD), folyosó-mérőszámok, zöldre érkezés, összevetés`
 - **Ráfordított idő:** 3 óra
 - **Állapot:** kész
+
+## 2026-11-28 · M5 – Kísérletfuttató
+- **Mit csináltunk:** Elkészült a kötegelt kísérletfuttatás. A `config/experiments.yaml` a mátrix: S0, S1 (penetráció), S1_vmin3, S2 (hatótáv), S3 (csomagvesztés és késleltetés), S4/S4_vmin3 (a beépített `device.glosa`), mindegyik 5 seed-del, összesen 120 futás. Az `experiments/run_batch.py` párhuzamosan futtat, libsumo-val, a kész futásokat kihagyja. Az `analysis/aggregate.py` átlagot és szórást számol (`results/summary.csv`). Új a `v2x_glosa/sim.py` (TraCI/libsumo-kapcsoló) és a `MessageChannel` (csomagvesztés, késleltetés). A teljes mátrix 100 s alatt fut le 8 szálon. 29 teszt zöld. Dokumentáció: `docs/M5_kiserletek.md`, `docs/EREDMENYEK.md`.
+- **Döntések (és miért):** libsumo a mérésekhez: ellenőrizve, hogy a TraCI-s futással bitre azonos eredményt ad. Minden futás friss folyamatban (`max_tasks_per_child=1`). A késleltetést naiv vevővel modelleztük: a zöldet későbbre várja. Csomagvesztésnél a jármű a legutóbbi ajánlást tartja. A beépített GLOSA a saját algoritmussal azonos paraméterekkel fut. A gyorsulás szórása mostantól TraCI-ból jön, így az FCD csak 3 kijelölt futásban készül (kb. 170 MB az egész kimenet).
+- **Problémák és megoldások:** A beépített GLOSA azonos beállítással jóval kevesebb megállást adott, ez vezetett egy hiba megtalálásához. Átfedő köröknél a legközelebbi RSU szolgált ki, ami gyakran a már elhagyott lámpáé volt, így a jármű nem kapott ajánlást. A javítás (`assign_serving`): a következő lámpa RSU-ja szolgál ki. Ez 100%, v_min 3 mellett 1,60-ról 1,13-ra csökkentette a megállásokat (seed 42). Regressziós teszt is van rá.
+- **Eredmények (5 seed):** S0: 2,47 megállás, 62,9 s várakozás, 252 g/km CO₂, 40% zöldre érkezés. Saját GLOSA 100%, v_min 5: 1,99 (−19%), 53,5 s, 248 g/km, 52%. Saját GLOSA 100%, v_min 3: 1,06 (−57%), 19,1 s (−70%), 243 g/km (−4%), 75%. Beépített 100%, v_min 3: 0,70 (−72%), 24,0 s, 240 g/km (−5%), 84%. Hatótáv: 100 m-en nincs hatás. 20% csomagvesztés: nincs érdemi hatás. 2 s késleltetés: a CO₂ +3,6%, a menetidő +1%.
+- **Commitok:** `M5: kísérletfuttató (libsumo, párhuzamos mátrix), zavart kommunikáció, beépített GLOSA referencia, RSU-kiválasztás javítása`
+- **Ráfordított idő:** 4,5 óra
+- **Állapot:** kész

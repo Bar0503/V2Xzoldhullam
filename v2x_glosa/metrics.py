@@ -2,8 +2,9 @@
 
 Források:
 - SUMO tripinfo (+ emissions eszköz): megállások, várakozás, menetidő, időveszteség, CO₂, üzemanyag
-- SUMO FCD (a folyosó éleire szűrve, gyorsulással): kényelem = a gyorsulás szórása
 - saját, TraCI-ból: zöldre érkezés aránya (a lámpa előtti `approach_m` méteren nem állt meg)
+  és kényelem = a gyorsulás szórása (lépésenkénti `getAcceleration`)
+Az FCD-kimenet (a folyosó éleire szűrve) csak a tér–idő diagramhoz kell, ezért kapcsolható.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-import traci
+from v2x_glosa.sim import traci
 
 MG_PER_G = 1000.0
 M_PER_KM = 1000.0
@@ -57,14 +58,15 @@ class PassageTracker:
         self._current.pop(veh_id, None)
 
 
-class GreenArrivalCollector:
-    """A PassageTracker etetése TraCI-ból, csak a folyosó járműveire."""
+class CorridorCollector:
+    """Lépésenkénti adatgyűjtés TraCI-ból a folyosó járműveire: áthaladások és gyorsulásminták."""
 
     def __init__(self, tls_ids: set[str], prefix: str, approach_m: float, stop_speed: float) -> None:
         self._prefix = prefix
         self._tracker = PassageTracker(tls_ids, approach_m, stop_speed)
         self._active: set[str] = set()
         self.passages: list[Passage] = []
+        self.accelerations: dict[str, list[float]] = defaultdict(list)
 
     def step(self, departed: list[str], arrived: list[str]) -> None:
         self._active.update(v for v in departed if v.startswith(self._prefix))
@@ -78,6 +80,7 @@ class GreenArrivalCollector:
             passage = self._tracker.update(veh_id, next_tls, distance, traci.vehicle.getSpeed(veh_id))
             if passage:
                 self.passages.append(passage)
+            self.accelerations[veh_id].append(traci.vehicle.getAcceleration(veh_id))
 
 
 @dataclass(frozen=True)
@@ -123,16 +126,8 @@ def summarize_tripinfo(path: Path, prefix: str, fuel_density_g_per_l: float) -> 
     }
 
 
-def mean_accel_std(fcd_path: Path, prefix: str) -> float:
-    """Járművenként a gyorsulás szórása a folyosón (FCD), ezek átlaga. Nagyobb érték = rángatósabb menet."""
-    samples: dict[str, list[float]] = defaultdict(list)
-    for _, elem in ET.iterparse(fcd_path, events=("end",)):
-        if elem.tag == "vehicle":
-            veh_id = elem.get("id", "")
-            if veh_id.startswith(prefix):
-                samples[veh_id].append(float(elem.get("acceleration", "0")))
-        elif elem.tag == "timestep":
-            elem.clear()  # memóriatakarékos olvasás
+def mean_accel_std(samples: dict[str, list[float]]) -> float:
+    """Járművenként a gyorsulás szórása, ezek átlaga. Nagyobb érték = rángatósabb menet."""
     stds = [statistics.pstdev(v) for v in samples.values() if len(v) > 1]
     return statistics.fmean(stds) if stds else 0.0
 

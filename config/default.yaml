@@ -14,12 +14,15 @@ v2x:
   penetration: 0.5    # a járművek hányada V2X-es (0.0–1.0)
   range_m: 200.0      # RSU-hatótáv (euklideszi távolság)
   v2x_type: car_v2x   # a vtypes.add.xml-beli V2X-es típus
+  packet_loss: 0.0    # üzenetenkénti csomagvesztés valószínűsége (0.0–1.0)
+  delay_steps: 0      # késleltetés lépésben: a jármű ennyi lépéssel korábbi lámpainformációt kap
 
 rsu:
   scope: corridor     # corridor: csak a folyosó lámpáinál | all: minden lámpánál
 
 glosa:
   enabled: true
+  builtin: false          # true: a SUMO beépített device.glosa-ja fut a saját algoritmus helyett (S4 referencia)
   min_speed: 5.0          # v_min (m/s): ennél lassabbat nem ajánlunk, inkább megáll
   max_speed_factor: 1.1   # v_max = sávhatár × ez (a beépített device.glosa alapértéke is 1.1)
   horizon_cycles: 2.0     # ennyi lámpacikluson belül keresünk zöld ablakot

@@ -15,17 +15,23 @@ SUMO-forgalomszimuláció Debrecen valós térképén. Útmenti egységek (RSU) 
 | M2 – RSU-k és hatótáv | kész |
 | M3 – GLOSA | kész |
 | M4 – Mérés | kész |
-| M5 – Kísérletfuttató | következik |
+| M5 – Kísérletfuttató | kész |
+| M6 – Eredményábrák | következik |
 
-Részletek: [docs/M0_kornyezet.md](docs/M0_kornyezet.md), [docs/M1_halozat.md](docs/M1_halozat.md), [docs/M2_rsu.md](docs/M2_rsu.md), [docs/M3_glosa.md](docs/M3_glosa.md), [docs/M4_meres.md](docs/M4_meres.md), haladási napló: [docs/NAPLO.md](docs/NAPLO.md).
+Részletek: [docs/M0_kornyezet.md](docs/M0_kornyezet.md), [docs/M1_halozat.md](docs/M1_halozat.md), [docs/M2_rsu.md](docs/M2_rsu.md), [docs/M3_glosa.md](docs/M3_glosa.md), [docs/M4_meres.md](docs/M4_meres.md), [docs/M5_kiserletek.md](docs/M5_kiserletek.md), haladási napló: [docs/NAPLO.md](docs/NAPLO.md).
 
-**Első eredmények** (Füredi úti folyosó, 200 m hatótáv, egy seed):
+## Eredmények
 
-| Futás | Megállás / jármű | Várakozás (s) | Menetidő (s) | CO₂ (g/km) | Zöldre érkezés |
+Füredi úti folyosó, 200 m hatótáv, 5 seed átlaga ± szórása. Részletek és a többi forgatókönyv: [docs/EREDMENYEK.md](docs/EREDMENYEK.md).
+
+| Változat | Megállás / jármű | Várakozás (s) | Menetidő (s) | CO₂ (g/km) | Zöldre érkezés |
 | --- | --- | --- | --- | --- | --- |
-| 0% V2X | 2,44 | 63,4 | 218,4 | 253 | 40% |
-| 100% GLOSA, v_min 5 m/s | 2,23 (−9%) | 58,5 (−8%) | 217,9 | 251 | 46% |
-| 100% GLOSA, v_min 3 m/s | 1,60 (−34%) | 38,5 (−39%) | 216,7 | 247 (−2%) | 61% |
+| Nincs V2X | 2,47 ± 0,03 | 62,9 ± 0,7 | 219,4 | 252,3 | 40% |
+| Saját GLOSA, 100%, v_min 5 m/s | 1,99 ± 0,03 (−19%) | 53,5 ± 0,4 (−15%) | 218,4 | 248,1 (−2%) | 52% |
+| Saját GLOSA, 100%, v_min 3 m/s | 1,06 ± 0,03 (−57%) | 19,1 ± 0,5 (−70%) | 217,6 | 242,6 (−4%) | 75% |
+| SUMO device.glosa, 100%, v_min 3 m/s | 0,70 ± 0,04 (−72%) | 24,0 ± 1,3 (−62%) | 217,8 | 239,6 (−5%) | 84% |
+
+A megállások és a várakozás a penetrációval monoton csökken, a menetidő nem változik, a CO₂ csak néhány százalékkal csökken. 20% csomagvesztés gyakorlatilag nem számít, 2 s késleltetés viszont rontja a menetidőt és a CO₂-t.
 
 ![RSU-k a Füredi úton](docs/media/m2_rsu_zoom.png)
 
@@ -50,6 +56,8 @@ python -m v2x_glosa.runner --gui          # V2X GUI-demó (RSU-körök, kommunik
 python -m v2x_glosa.runner                # ugyanez fej nélkül
 python -m v2x_glosa.runner --record S1 --penetration 1.0   # mérés → output/S1/p1.00/s42/
 python analysis/compare.py output/S0/p0.00/s42 output/S1/p1.00/s42   # összevetés
+python experiments/run_batch.py           # a teljes kísérleti mátrix (120 futás, libsumo, párhuzamos)
+python analysis/aggregate.py              # → results/summary.csv
 python -m pytest                          # egységtesztek
 sumo-gui -c scenario/debrecen.sumocfg     # csak a forgalom, V2X nélkül
 ```
