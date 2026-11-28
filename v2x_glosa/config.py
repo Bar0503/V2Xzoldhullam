@@ -50,6 +50,16 @@ class GlosaConfig:
 
 
 @dataclass(frozen=True)
+class MeasurementConfig:
+    output_root: Path
+    corridor_prefix: str
+    corridor_edges: Path
+    approach_m: float
+    stop_speed: float
+    fuel_density_g_per_l: float
+
+
+@dataclass(frozen=True)
 class VizColors:
     non_v2x: Color
     v2x_out_of_range: Color
@@ -78,6 +88,7 @@ class Config:
     v2x: V2XConfig
     rsu: RsuConfig
     glosa: GlosaConfig
+    measurement: MeasurementConfig
     viz: VizConfig
 
 
@@ -91,7 +102,7 @@ def _color(value: list[int]) -> Color:
 def config_from_dict(raw: dict[str, Any]) -> Config:
     """Nyers (YAML-ből olvasott) szótárból Config; itt ellenőrizzük az értékhatárokat is."""
     scen, sim, v2x, rsu, viz = raw["scenario"], raw["simulation"], raw["v2x"], raw["rsu"], raw["viz"]
-    gl = raw["glosa"]
+    gl, meas = raw["glosa"], raw["measurement"]
     cfg = Config(
         scenario=ScenarioConfig(Path(scen["sumocfg"]), Path(scen["net_file"]), str(scen["corridor_street"])),
         simulation=SimulationConfig(int(sim["seed"]), float(sim["end_s"]), int(sim["gui_delay_ms"])),
@@ -103,6 +114,14 @@ def config_from_dict(raw: dict[str, Any]) -> Config:
             float(gl["max_speed_factor"]),
             float(gl["horizon_cycles"]),
             float(gl["speed_tolerance"]),
+        ),
+        measurement=MeasurementConfig(
+            Path(meas["output_root"]),
+            str(meas["corridor_prefix"]),
+            Path(meas["corridor_edges"]),
+            float(meas["approach_m"]),
+            float(meas["stop_speed"]),
+            float(meas["fuel_density_g_per_l"]),
         ),
         viz=VizConfig(
             int(viz["circle_points"]),

@@ -25,6 +25,14 @@ glosa:
   horizon_cycles: 2.0     # ennyi lámpacikluson belül keresünk zöld ablakot
   speed_tolerance: 0.1    # (m/s) ennél kisebb célsebesség-változásra nem küldünk új parancsot
 
+measurement:
+  output_root: output                          # futásonként: output/<forgatókönyv>/p<penetráció>/s<seed>/
+  corridor_prefix: "corridor_"                 # a folyosó járművei: a Füredi úti flow-k (corridor_EB/WB)
+  corridor_edges: scenario/corridor_edges.txt  # az FCD-kimenet csak ezekre az élekre szűrve
+  approach_m: 150.0                            # zöldre érkezés: a lámpa előtti ennyi méteren nem állt meg
+  stop_speed: 0.1                              # (m/s) ez alatt állónak számít (mint a SUMO waitingCount)
+  fuel_density_g_per_l: 742.0                  # benzin sűrűsége: a SUMO a fogyasztást mg-ban adja
+
 viz:
   circle_points: 48   # ennyi pontból áll egy hatótávkör
   circle_layer: 0     # a körök az utak alatt: a járművek ne kerüljenek a kör alá

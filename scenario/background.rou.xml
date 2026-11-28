@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- generated on 2026-11-28 20:16:04.301487 by Eclipse SUMO randomTrips.py v1.28.0
+<!-- generated on 2026-11-28 21:50:47.265983 by Eclipse SUMO randomTrips.py v1.28.0
 <configuration>
     <net-file value="debrecen.net.xml"/>
     <additional-files value="vtypes.add.xml"/>

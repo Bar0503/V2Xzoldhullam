@@ -68,11 +68,19 @@ def write_flows(path: str, ends: list[CorridorEnds], begin: int, end: int, vehs_
         f.write("</routes>\n")
 
 
+def write_edge_selection(path: str, net: sumolib.net.Net, street: str) -> None:
+    """A folyosó éleinek listája SUMO-kijelölésformátumban (edge:ID), pl. az FCD-kimenet szűréséhez."""
+    with open(path, "w", encoding="utf-8") as f:
+        for edge in sorted(e.getID() for e in net.getEdges() if e.getName() == street):
+            f.write(f"edge:{edge}\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--net", required=True)
     parser.add_argument("--street", required=True)
     parser.add_argument("-o", "--output", required=True)
+    parser.add_argument("--edges-output", help="a folyosó éleinek listája (edge:ID soronként)")
     parser.add_argument("--begin", type=int, default=DEFAULT_BEGIN_S)
     parser.add_argument("--end", type=int, default=DEFAULT_END_S)
     parser.add_argument("--vehs-per-hour", type=int, default=DEFAULT_VEHS_PER_HOUR)
@@ -81,6 +89,8 @@ def main() -> None:
     net = sumolib.net.readNet(args.net)
     ends = find_corridor_ends(net, args.street)
     write_flows(args.output, ends, args.begin, args.end, args.vehs_per_hour)
+    if args.edges_output:
+        write_edge_selection(args.edges_output, net, args.street)
     for e in ends:
         print(f"{e.direction}: {e.from_edge} -> {e.to_edge}")
 

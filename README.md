@@ -14,11 +14,18 @@ SUMO-forgalomszimuláció Debrecen valós térképén. Útmenti egységek (RSU) 
 | M1 – Debreceni hálózat | kész |
 | M2 – RSU-k és hatótáv | kész |
 | M3 – GLOSA | kész |
-| M4 – Mérés | következik |
+| M4 – Mérés | kész |
+| M5 – Kísérletfuttató | következik |
 
-Részletek: [docs/M0_kornyezet.md](docs/M0_kornyezet.md), [docs/M1_halozat.md](docs/M1_halozat.md), [docs/M2_rsu.md](docs/M2_rsu.md), [docs/M3_glosa.md](docs/M3_glosa.md), haladási napló: [docs/NAPLO.md](docs/NAPLO.md).
+Részletek: [docs/M0_kornyezet.md](docs/M0_kornyezet.md), [docs/M1_halozat.md](docs/M1_halozat.md), [docs/M2_rsu.md](docs/M2_rsu.md), [docs/M3_glosa.md](docs/M3_glosa.md), [docs/M4_meres.md](docs/M4_meres.md), haladási napló: [docs/NAPLO.md](docs/NAPLO.md).
 
-**Első eredmény** (100% V2X, 200 m, v_min = 3 m/s, egy seed): a megállások száma a folyosón 2,44-ről 1,60-ra csökken járművenként, a várakozás 63 s-ról 39 s-ra, a menetidő változatlan.
+**Első eredmények** (Füredi úti folyosó, 200 m hatótáv, egy seed):
+
+| Futás | Megállás / jármű | Várakozás (s) | Menetidő (s) | CO₂ (g/km) | Zöldre érkezés |
+| --- | --- | --- | --- | --- | --- |
+| 0% V2X | 2,44 | 63,4 | 218,4 | 253 | 40% |
+| 100% GLOSA, v_min 5 m/s | 2,23 (−9%) | 58,5 (−8%) | 217,9 | 251 | 46% |
+| 100% GLOSA, v_min 3 m/s | 1,60 (−34%) | 38,5 (−39%) | 216,7 | 247 (−2%) | 61% |
 
 ![RSU-k a Füredi úton](docs/media/m2_rsu_zoom.png)
 
@@ -41,6 +48,8 @@ bash scenario/build_network.sh            # hálózat + forgalom újraépítése
 python -m v2x_glosa.runner --gui --penetration 1.0 --track corridor_EB.2   # GLOSA-demó követett járművel
 python -m v2x_glosa.runner --gui          # V2X GUI-demó (RSU-körök, kommunikációs vonalak)
 python -m v2x_glosa.runner                # ugyanez fej nélkül
+python -m v2x_glosa.runner --record S1 --penetration 1.0   # mérés → output/S1/p1.00/s42/
+python analysis/compare.py output/S0/p0.00/s42 output/S1/p1.00/s42   # összevetés
 python -m pytest                          # egységtesztek
 sumo-gui -c scenario/debrecen.sumocfg     # csak a forgalom, V2X nélkül
 ```

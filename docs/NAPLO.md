@@ -67,3 +67,12 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Commitok:** `c0fc1c8` – `M3: saját GLOSA-algoritmus, zöldablak-számítás és sebességajánlás`
 - **Ráfordított idő:** 4 óra
 - **Állapot:** kész
+
+## 2026-11-28 · M4 – Mérés
+- **Mit csináltunk:** A runner `--record <forgatókönyv>` kapcsolója bekapcsolja a SUMO tripinfo- és emissziós kimenetét, valamint a folyosó éleire szűrt, gyorsulást is tartalmazó FCD-t. Mindez az `output/<forgatókönyv>/p<penetráció>/s<seed>/` mappába kerül, mellé a ténylegesen használt konfiguráció (`params.yaml`) és a `metrics.json`. Új parancssori kapcsoló a `--seed` és a `--v-min`. Új modul a `v2x_glosa/metrics.py` (a tripinfo összesítése, a gyorsulás szórása FCD-ből, saját zöldre érkezés mérőszám `PassageTracker`-rel) és az `analysis/compare.py` (Markdown-összevető táblázat). A build-szkript elkészíti a `scenario/corridor_edges.txt`-t is az FCD-szűréshez. 25 teszt zöld. Összefoglaló: `docs/M4_meres.md`.
+- **Döntések (és miért):** Csak a folyosó flow-it mérjük (`corridor_*`), így a hálózat szélén zajló forgalom nem torzít. A „zöldre érkezés” viselkedési definíció: a lámpa előtti 150 m-en nem állt meg. A SUMO 1.28 a CO₂-t és az üzemanyagot mg-ban adja (egy 1,78 km-es útra 110 g üzemanyag ≈ 8 l/100 km, ez ellenőrizte a mértékegységet), a literre váltás benzinsűrűséggel (742 g/l) történik. Az FCD-t a folyosó éleire szűrjük (`--fcd-output.filter-edges.input-file`), így futásonként kb. 19 MB.
+- **Problémák és megoldások:** Teljes FCD-vel egy futás kb. 50 MB lett volna, a szűréssel kb. 19 MB. 100% GLOSA mellett 3 vészfékezés történt (0%-nál 1) ugyanannál az összevont csomópontnál, háttérjárművel, ütközés nélkül. Ezt megfigyelésként rögzítettük.
+- **Eredmények (seed 42, 200 m):** 0%: 2,44 megállás, 63,4 s várakozás, 253 g/km CO₂, 40% zöldre érkezés. 100%, v_min 5: 2,23 (−9%), 58,5 s, 251 g/km, 46%. 100%, v_min 3: 1,60 (−34%), 38,5 s (−39%), 247 g/km (−2%), 61%. A menetidő egyik esetben sem nőtt. A CO₂-csökkenés kisebb a vártnál.
+- **Commitok:** `M4: mérés (tripinfo, emisszió, FCD), folyosó-mérőszámok, zöldre érkezés, összevetés`
+- **Ráfordított idő:** 3 óra
+- **Állapot:** kész

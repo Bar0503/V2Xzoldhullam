@@ -44,6 +44,7 @@ rm -f routes.rou.xml
 
 # --- 5. Folyosó-flow-k -----------------------------------------------------------
 python make_corridor_flows.py --net debrecen.net.xml --street "$CORRIDOR_STREET" \
-    --end "$END_S" --vehs-per-hour "$CORRIDOR_VEH_PER_H" -o corridor.rou.xml
+    --end "$END_S" --vehs-per-hour "$CORRIDOR_VEH_PER_H" -o corridor.rou.xml \
+    --edges-output corridor_edges.txt
 
 echo "Kész: scenario/debrecen.sumocfg"
