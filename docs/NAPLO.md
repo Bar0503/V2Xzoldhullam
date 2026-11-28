@@ -46,6 +46,6 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Döntések (és miért):** A folyosó a Füredi út (Barni jóváhagyásával), mert 6 lámpa van rajta 250–650 m-es közökkel. A netconvert-opciók konfigfájlban vannak, amit a netconvert maga generált, így nincs kitalált opció. A folyosó végeit utcanév alapján keressük meg, nem kézzel beírt élazonosítóval. A V2X-penetráció egy vTypeDistribution valószínűsége, így később egy számmal állítható. A lámpák fix idejűek, 90 s-os ciklussal.
 - **Problémák és megoldások:** A `randomTrips.py` nem engedi együtt a `--vehicle-class` opciót és a `type` trip-attribútumot, ezért a vehicle-class kimaradt (a hálózatban úgyis csak személyautós élek vannak). A netedit-es szemrevételezés Barnira vár. A teszt alapján nincs olyan hiba, ami beragadást vagy teleportálást okozna.
 - **Eredmények (alapeset, Füredi út):** 1778 m, 218 s menetidő, 63 s várakozás, 2,44 megállás járművenként.
-- **Commitok:** `M1: debreceni hálózat, forgalom és build-szkript (Füredi út folyosó)`
+- **Commitok:** `d8ba917` – `M1: debreceni hálózat, forgalom és build-szkript (Füredi út folyosó)`, `6fb3021` – `M1: a randomTrips melléktermékének törlése a build-szkriptben`
 - **Ráfordított idő:** 3 óra
 - **Állapot:** kész
