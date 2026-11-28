@@ -12,9 +12,12 @@ SUMO-forgalomszimuláció Debrecen valós térképén. Útmenti egységek (RSU) 
 | --- | --- |
 | M0 – Környezet | kész |
 | M1 – Debreceni hálózat | kész |
-| M2 – RSU-k és hatótáv | következik |
+| M2 – RSU-k és hatótáv | kész |
+| M3 – GLOSA | következik |
 
-Részletek: [docs/M0_kornyezet.md](docs/M0_kornyezet.md), [docs/M1_halozat.md](docs/M1_halozat.md), haladási napló: [docs/NAPLO.md](docs/NAPLO.md).
+Részletek: [docs/M0_kornyezet.md](docs/M0_kornyezet.md), [docs/M1_halozat.md](docs/M1_halozat.md), [docs/M2_rsu.md](docs/M2_rsu.md), haladási napló: [docs/NAPLO.md](docs/NAPLO.md).
+
+![RSU-k a Füredi úton](docs/media/m2_rsu_zoom.png)
 
 ## Telepítés (Windows + WSL2, Ubuntu)
 
@@ -32,9 +35,10 @@ source .venv/bin/activate
 
 ```bash
 bash scenario/build_network.sh            # hálózat + forgalom újraépítése (opcionális, a kész fájlok a repóban vannak)
-sumo-gui -c scenario/debrecen.sumocfg     # GUI-demó
-sumo -c scenario/debrecen.sumocfg         # fej nélküli futás
-python examples/hello_traci.py --gui      # TraCI hello world
+python -m v2x_glosa.runner --gui          # V2X GUI-demó (RSU-körök, kommunikációs vonalak)
+python -m v2x_glosa.runner                # ugyanez fej nélkül
+python -m pytest                          # egységtesztek
+sumo-gui -c scenario/debrecen.sumocfg     # csak a forgalom, V2X nélkül
 ```
 
 ## Feltételezések és korlátok

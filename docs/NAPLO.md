@@ -49,3 +49,12 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Commitok:** `d8ba917` – `M1: debreceni hálózat, forgalom és build-szkript (Füredi út folyosó)`, `6fb3021` – `M1: a randomTrips melléktermékének törlése a build-szkriptben`
 - **Ráfordított idő:** 3 óra
 - **Állapot:** kész
+
+## 2026-11-28 · M2 – RSU-k és hatótáv
+- **Mit csináltunk:** Elkészült a `v2x_glosa` csomag első öt modulja: `config.py` (a YAML-t dataclass-okba tölti), `rsu.py` (RSU-elhelyezés), `v2x.py` (felszerelés és hatótáv-felismerés), `viz.py` (körök, vonalak, színek) és `runner.py` (fő ciklus, `--gui` kapcsolóval). Mellé került a `config/default.yaml`, 9 pytest-teszt és a `pyproject.toml`. A GUI-ban a 6 RSU-kör megjelenik, a belépő V2X-es autók zöldre váltanak, és vonal köti őket az RSU-hoz. Ezt `gui.screenshot`-tal ellenőriztük, a képek a `docs/media/` mappában vannak. Összefoglaló: `docs/M2_rsu.md`.
+- **Döntések (és miért):** Csak a Füredi út 6 lámpájánál van RSU (Barni jóváhagyásával), a `scope: all` opció megmaradt. A felismerés context subscription egy láthatatlan POI-ra, mert RSU-nként egyetlen választ ad, és az összevont lámpáknál is működik. A felszereltséget a runner osztja ki induláskor, saját seed-elt `random.Random` példánnyal, így a penetráció egy konfigérték. Átfedésnél a legközelebbi RSU szolgál ki. A tiszta függvények TraCI nélkül tesztelhetők (`classify`, `assign_to_nearest`, `centroid`, `circle_shape`, injektálható `set_type`).
+- **Problémák és megoldások:** A 10-es rétegű, kitöltött körök eltakarták a járműveket, és túl sötétek voltak. Ezért a körök a 0-s rétegre kerültek (az utak alá), halványabb színnel, a vonalak pedig külön, 10-es rétegre (az utak fölé). Az első képernyőképeken a 0-s/1-es rétegű vonalak az utak alatt eltűntek, ezt is ez oldotta meg.
+- **Eredmények:** 50% penetráció, 200 m: 634 V2X-es jármű, egyszerre legfeljebb 48 kiszolgált, átlagosan 26,5 / lépés.
+- **Commitok:** `M2: RSU-k, hatótáv-felismerés és V2X-megjelenítés`
+- **Ráfordított idő:** 3,5 óra
+- **Állapot:** kész
