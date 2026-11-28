@@ -91,6 +91,6 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Döntések (és miért):** Egységes, a palettavalidátorral ellenőrzött kategorikus színek: kék a saját, narancs a beépített, türkizzöld a felszerelés nélküli. A v_min-t vonalstílus és jelölő kódolja, nem csak a szín. A CO₂-ot pontdiagram mutatja, nem levágott oszlop. A lámpaállapotot a hálózat fix programjaiból számoljuk (minden offset 0), nem kell hozzá újabb szimuláció. A sebességprofilhoz a szkript maga választja ki azt a járművet, amelynél a GLOSA a legtöbb megállást spórolta meg.
 - **Problémák és megoldások:** Az ábrák készítése közben derült ki, hogy a folyosó-flow-k a Füredi út 6 lámpás csomópontja közül csak 4-en haladnak át: a két végcsomópont mellett indulnak, illetve érnek véget. A dokumentációt pontosítottuk (README, EREDMENYEK, M6). A folyosó kiterjesztése mind a 6 lámpára Barni döntésére vár. Az első penetrációs ábrán a cím és a jelmagyarázat összeért, a kommunikációs ábrán levágott oszlop volt. Mindkettőt javítottuk.
 - **Eredmények:** A felszerelés nélküli autók is profitálnak: v_min 3 mellett 75%-os penetrációnál a megállásuk 2,47-ről 1,79-re csökken (−28%), v_min 5 mellett 2,11-re. A tér–idő ábrán jól látszik a lépcsős pályák helyetti begördülés.
-- **Commitok:** `M6: eredményábrák (tér–idő, penetráció, sebességprofil, hatótáv/kommunikáció, felszerelt bontás)`
+- **Commitok:** `a5ada2c` – `M6: eredményábrák (tér–idő, penetráció, sebességprofil, hatótáv/kommunikáció, felszerelt bontás)`
 - **Ráfordított idő:** 3 óra
 - **Állapot:** kész
