@@ -38,6 +38,9 @@ python "$SUMO_HOME/tools/randomTrips.py" -n debrecen.net.xml -a vtypes.add.xml \
     --seed "$SEED" --end "$END_S" --period "$BG_PERIOD_S" --fringe-factor "$BG_FRINGE_FACTOR" \
     --trip-attributes 'type="mixed" departLane="best"' \
     --prefix bg --validate -o background.rou.xml
+# A --validate a duarouterrel ellenőriz, és mellékesen a teljes útvonalakat is kiírja
+# (routes.rou.xml). Nekünk az ellenőrzött trip-fájl kell, az útvonalat a SUMO számolja.
+rm -f routes.rou.xml
 
 # --- 5. Folyosó-flow-k -----------------------------------------------------------
 python make_corridor_flows.py --net debrecen.net.xml --street "$CORRIDOR_STREET" \
