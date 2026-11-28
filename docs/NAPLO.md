@@ -100,6 +100,6 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Döntések (és miért):** A folyosó-kiterjesztés általános szabály (lámpás végcsomópont esetén egy él hosszabbítás a folyosó irányában), nem kézzel beírt él-ID. A sor modellje egyszerű és tesztelhető: az ablak eleje eltolódik, a vége nem; amit a sor teljesen kitölt, az az ablak kiesik. A sort az álló járművek számával mérjük, a jármű link-indexéhez tartozó bejövő sávon.
 - **Problémák és megoldások:** Az időveszteség (timeLoss) a beépített GLOSA-nál félrevezetően alacsony (74 s vs. 97 s), mert az eszköz a sebességszorzót emeli, és ezzel a SUMO viszonyítási alapját is. A két rendszert ezért a menetidővel hasonlítjuk össze (azonos). Ezt dokumentáltuk.
 - **Eredmények (5 seed, 6 lámpa):** S0: 2,67 megállás, 66,4 s várakozás. Saját 100%, v_min 3: 1,17 (−56%), 24,6 s (−63%). Beépített 100%, v_min 3: 1,07 (−60%), 33,0 s (−50%). Sorhossz-tudatos: 25–75%-on −6% megállás (a V2X-es autóknál 25%-on −13%), 100%-on nincs hatás. A sima autók 75%-nál −32%. 2 s késés: a CO₂ +7,4%.
-- **Commitok:** `M7: folyosó kiterjesztése mind a 6 lámpára, sorhossz-tudatos GLOSA, újrafuttatott mátrix`
+- **Commitok:** `9b743ba` – `M7: folyosó kiterjesztése mind a 6 lámpára, sorhossz-tudatos GLOSA, újrafuttatott mátrix`
 - **Ráfordított idő:** 4 óra
 - **Állapot:** kész
