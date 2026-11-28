@@ -64,6 +64,6 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Döntések (és miért):** A lépésköz 1 s maradt (Barni jóváhagyásával). A döntés a jármű saját tempójához (sávhatár × sebességszorzó) mér, nem a pillanatnyi sebességhez, különben a lassított jármű oszcillálna. Az első elérhető ablakot választja, azon belül a leggyorsabb sebességet. A sárgát nem zöldnek veszi. `v_min = 5 m/s`, `v_max = sávhatár × 1,1`, mint a beépített `device.glosa`-nál. A döntési magot is én írtam meg Barni kérésére, a magyarázat a dokumentációban van.
 - **Problémák és megoldások:** A próbafuttatásban a gyors (sebességszorzó > 1,1) sofőrök „lassít” állapotba kerültek v_max-ra, pedig zöldben értek volna oda. Megoldás: a saját tempót felülről v_max-szal vágjuk, teszt is van rá. A követett jármű első képernyőképein a kamera túl távol volt, ezért nagyobb nagyítással (2500%) újra kellett készíteni őket.
 - **Eredmények (egy seed, Füredi út):** 0%: 2,44 megállás / jármű, 63,4 s várakozás. 100%, 200 m, v_min 5: 2,23 / 58,5 s. 100%, 200 m, v_min 3: 1,60 / 38,5 s (−34% / −39%). 100%, 300 m, v_min 3: 1,40 / 33,1 s. A menetidő nem változott. A szűk keresztmetszet a v_min: 200 m-ről egy 40 s-os piros 5 m/s-mal épp nem várható ki.
-- **Commitok:** `M3: saját GLOSA-algoritmus, zöldablak-számítás és sebességajánlás`
+- **Commitok:** `c0fc1c8` – `M3: saját GLOSA-algoritmus, zöldablak-számítás és sebességajánlás`
 - **Ráfordított idő:** 4 óra
 - **Állapot:** kész
