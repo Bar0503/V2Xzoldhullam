@@ -37,6 +37,15 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Eredmények:** belváros: 34 lámpa, de nincs összefüggő folyosó (a Piac utca kb. 500 m, 3 lámpa). Böszörményi út környéke: 27 lámpa, két egyenes, kb. 1,5–1,6 km-es tengely, mindkettőn 6 lámpa. Egyetem sugárút: csak 5 lámpa, ezért kiesett. A 30 perces próbán egyik hálózaton sem volt teleportálás.
 - **Döntések (és miért):** A Böszörményi úti területet javasoljuk megtartani, mert ott van egyenes, 1,5 km-es, sok lámpás tengely, ami a GLOSA-hoz és a tér–idő diagramhoz kell. A folyosó kiválasztása (Füredi út vagy Böszörményi út) Barni döntésére vár.
 - **Problémák és megoldások:** Az Overpass-letöltés lassú volt (területenként kb. 6 perc), két területnél újra kellett próbálni, ezért a nyers OSM-fájlt (gzip-pel tömörítve) a repóba tesszük. Az utcanevekhez kell a `--output.street-names` opció. A sumolib geokoordináta-átváltásához `pyproj` kellene, ezt egyelőre nem használjuk.
-- **Commitok:** `M1: próbaimport eredménye és terv`
+- **Commitok:** `85bb962` – `M1: próbaimport eredménye és terv`
 - **Ráfordított idő:** 1,5 óra
 - **Állapot:** folyamatban
+
+## 2026-11-28 · M1 – Debreceni hálózat (build, forgalom, teszt)
+- **Mit csináltunk:** Elkészült a reprodukálható build: `scenario/build_network.sh`, amely az OSM-ből netconvert, polyconvert, randomTrips és folyosó-flow lépéseken át építi fel a forgalmat. Mellé került a `netconvert.netccfg`, a `make_corridor_flows.py`, a `vtypes.add.xml` (car / car_v2x eloszlás, 0% V2X), a `debrecen.sumocfg` és a `gui-settings.xml`. A nyers OSM tömörítve a repóba került. A 30 perces fej nélküli teszten nem volt teleportálás és ütközés. A sumo-gui elindul WSLg-n. Összefoglaló: `docs/M1_halozat.md`.
+- **Döntések (és miért):** A folyosó a Füredi út (Barni jóváhagyásával), mert 6 lámpa van rajta 250–650 m-es közökkel. A netconvert-opciók konfigfájlban vannak, amit a netconvert maga generált, így nincs kitalált opció. A folyosó végeit utcanév alapján keressük meg, nem kézzel beírt élazonosítóval. A V2X-penetráció egy vTypeDistribution valószínűsége, így később egy számmal állítható. A lámpák fix idejűek, 90 s-os ciklussal.
+- **Problémák és megoldások:** A `randomTrips.py` nem engedi együtt a `--vehicle-class` opciót és a `type` trip-attribútumot, ezért a vehicle-class kimaradt (a hálózatban úgyis csak személyautós élek vannak). A netedit-es szemrevételezés Barnira vár. A teszt alapján nincs olyan hiba, ami beragadást vagy teleportálást okozna.
+- **Eredmények (alapeset, Füredi út):** 1778 m, 218 s menetidő, 63 s várakozás, 2,44 megállás járművenként.
+- **Commitok:** `M1: debreceni hálózat, forgalom és build-szkript (Füredi út folyosó)`
+- **Ráfordított idő:** 3 óra
+- **Állapot:** kész

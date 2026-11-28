@@ -1,0 +1,8 @@
+<viewsettings>
+    <delay value="50"/>
+    <scheme name="v2x_glosa">
+        <background backgroundColor="30,30,30" showGrid="0"/>
+        <!-- vehicleMode="0": a jármű saját (TraCI-ból vagy vType-ból kapott) színe, ne a GUI sémája -->
+        <vehicles vehicleMode="0" vehicleQuality="2" minVehicleSize="1.00" vehicleExaggeration="1.50"/>
+    </scheme>
+</viewsettings>

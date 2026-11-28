@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Járműtípusok. A "mixed" eloszlás adja a V2X-penetrációt:
+     M1-ben 0% (minden jármű sima "car"), a kísérletekben (M5) ezt a valószínűséget változtatjuk. -->
+<additional xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/additional_file.xsd">
+    <vTypeDistribution id="mixed">
+        <!-- nem V2X: szürke -->
+        <vType id="car" vClass="passenger" color="128,128,128" probability="1.0"/>
+        <!-- V2X-képes: türkiz (hatótávon kívüli alapszín) -->
+        <vType id="car_v2x" vClass="passenger" color="0,200,200" probability="0.0"/>
+    </vTypeDistribution>
+</additional>

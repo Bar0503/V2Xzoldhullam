@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/sumoConfiguration.xsd">
+    <input>
+        <net-file value="debrecen.net.xml"/>
+        <route-files value="background.rou.xml,corridor.rou.xml"/>
+        <additional-files value="vtypes.add.xml,debrecen.poly.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="2400"/>
+    </time>
+    <processing>
+        <time-to-teleport value="300"/>
+    </processing>
+    <random_number>
+        <seed value="42"/>
+    </random_number>
+    <report>
+        <no-step-log value="true"/>
+        <duration-log.statistics value="true"/>
+    </report>
+    <gui_only>
+        <gui-settings-file value="gui-settings.xml"/>
+    </gui_only>
+</configuration>
