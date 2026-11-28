@@ -85,3 +85,12 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Commitok:** `5d9202c` – `M5: kísérletfuttató (libsumo, párhuzamos mátrix), zavart kommunikáció, beépített GLOSA referencia, RSU-kiválasztás javítása`
 - **Ráfordított idő:** 4,5 óra
 - **Állapot:** kész
+
+## 2026-11-28 · M6 – Eredményábrák
+- **Mit csináltunk:** Az `analysis/plots.py` egy paranccsal (kb. 3 s) generálja az öt ábrát a `docs/media/` mappába: a tér–idő diagramot (0% vs. 100% GLOSA, piros és sárga fázisokkal), a penetrációs görbéket (megállás, várakozás, CO₂; saját vs. beépített, v_min 5 és 3, ± szórás), egy jármű sebességprofilját, a hatótáv és a zavart kommunikáció ábráját, valamint a felszerelt és felszerelés nélküli járművek bontását. A README-be és az EREDMENYEK.md-be is bekerültek. Összefoglaló: `docs/M6_abrak.md`.
+- **Döntések (és miért):** Egységes, a palettavalidátorral ellenőrzött kategorikus színek: kék a saját, narancs a beépített, türkizzöld a felszerelés nélküli. A v_min-t vonalstílus és jelölő kódolja, nem csak a szín. A CO₂-ot pontdiagram mutatja, nem levágott oszlop. A lámpaállapotot a hálózat fix programjaiból számoljuk (minden offset 0), nem kell hozzá újabb szimuláció. A sebességprofilhoz a szkript maga választja ki azt a járművet, amelynél a GLOSA a legtöbb megállást spórolta meg.
+- **Problémák és megoldások:** Az ábrák készítése közben derült ki, hogy a folyosó-flow-k a Füredi út 6 lámpás csomópontja közül csak 4-en haladnak át: a két végcsomópont mellett indulnak, illetve érnek véget. A dokumentációt pontosítottuk (README, EREDMENYEK, M6). A folyosó kiterjesztése mind a 6 lámpára Barni döntésére vár. Az első penetrációs ábrán a cím és a jelmagyarázat összeért, a kommunikációs ábrán levágott oszlop volt. Mindkettőt javítottuk.
+- **Eredmények:** A felszerelés nélküli autók is profitálnak: v_min 3 mellett 75%-os penetrációnál a megállásuk 2,47-ről 1,79-re csökken (−28%), v_min 5 mellett 2,11-re. A tér–idő ábrán jól látszik a lépcsős pályák helyetti begördülés.
+- **Commitok:** `M6: eredményábrák (tér–idő, penetráció, sebességprofil, hatótáv/kommunikáció, felszerelt bontás)`
+- **Ráfordított idő:** 3 óra
+- **Állapot:** kész

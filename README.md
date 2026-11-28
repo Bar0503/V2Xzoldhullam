@@ -4,7 +4,9 @@ SUMO-forgalomszimuláció Debrecen valós térképén. Útmenti egységek (RSU) 
 
 **Kutatási kérdés:** mennyivel csökken a megállások száma, a várakozási idő és a CO₂-kibocsátás a V2X-penetráció (0–100%) és a kommunikációs hatótáv függvényében?
 
-**Helyszín:** a Füredi út folyosója (kb. 1,8 km, 6 lámpás csomópont) és környéke, OpenStreetMap-adatokból.
+**Helyszín:** a Füredi út folyosója (kb. 1,8 km; a mért járművek 4 lámpás csomóponton haladnak át, RSU mind a 6 Füredi úti lámpánál áll) és környéke, OpenStreetMap-adatokból.
+
+![Tér–idő diagram: GLOSA nélkül és GLOSA-val](docs/media/fig_ter_ido.png)
 
 ## Állapot
 
@@ -16,7 +18,8 @@ SUMO-forgalomszimuláció Debrecen valós térképén. Útmenti egységek (RSU) 
 | M3 – GLOSA | kész |
 | M4 – Mérés | kész |
 | M5 – Kísérletfuttató | kész |
-| M6 – Eredményábrák | következik |
+| M6 – Eredményábrák | kész |
+| M7 – Látványos extra | következik |
 
 Részletek: [docs/M0_kornyezet.md](docs/M0_kornyezet.md), [docs/M1_halozat.md](docs/M1_halozat.md), [docs/M2_rsu.md](docs/M2_rsu.md), [docs/M3_glosa.md](docs/M3_glosa.md), [docs/M4_meres.md](docs/M4_meres.md), [docs/M5_kiserletek.md](docs/M5_kiserletek.md), haladási napló: [docs/NAPLO.md](docs/NAPLO.md).
 
@@ -31,7 +34,11 @@ Füredi úti folyosó, 200 m hatótáv, 5 seed átlaga ± szórása. Részletek 
 | Saját GLOSA, 100%, v_min 3 m/s | 1,06 ± 0,03 (−57%) | 19,1 ± 0,5 (−70%) | 217,6 | 242,6 (−4%) | 75% |
 | SUMO device.glosa, 100%, v_min 3 m/s | 0,70 ± 0,04 (−72%) | 24,0 ± 1,3 (−62%) | 217,8 | 239,6 (−5%) | 84% |
 
-A megállások és a várakozás a penetrációval monoton csökken, a menetidő nem változik, a CO₂ csak néhány százalékkal csökken. 20% csomagvesztés gyakorlatilag nem számít, 2 s késleltetés viszont rontja a menetidőt és a CO₂-t.
+A megállások és a várakozás a penetrációval monoton csökken, a menetidő nem változik, a CO₂ csak néhány százalékkal csökken. A felszerelés nélküli autók is profitálnak (75%-nál −28% megállás). 20% csomagvesztés gyakorlatilag nem számít, 2 s késleltetés viszont rontja a menetidőt és a CO₂-t.
+
+![A penetráció hatása](docs/media/fig_penetracio.png)
+
+Az összes ábra: [docs/M6_abrak.md](docs/M6_abrak.md) · újragenerálás: `python analysis/plots.py`
 
 ![RSU-k a Füredi úton](docs/media/m2_rsu_zoom.png)
 

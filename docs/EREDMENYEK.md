@@ -2,7 +2,11 @@
 
 Utolsó frissítés: 2026-11-28 (M5). Forrás: `results/summary.csv`. Újragenerálás: `python experiments/run_batch.py && python analysis/aggregate.py`.
 
-**Beállítás:** a Füredi úti folyosó (1,78 km, 6 fix idejű lámpa, 90 s-os ciklus). Mérve a 400 folyosójármű, a háttérforgalom mellett. Minden érték 5 seed átlaga ± szórása. A hatótáv 200 m, ha nincs más jelölve.
+Ábrák: [M6_abrak.md](M6_abrak.md).
+
+![Tér–idő diagram](media/fig_ter_ido.png)
+
+**Beállítás:** a Füredi úti folyosó (1,78 km). A folyosójárművek 4 fix idejű, 90 s-os ciklusú lámpán haladnak át; RSU a Füredi út mind a 6 lámpás csomópontjánál áll (lásd az [M6_abrak.md](M6_abrak.md) pontosítását). Mérve a 400 folyosójármű, a háttérforgalom mellett. Minden érték 5 seed átlaga ± szórása. A hatótáv 200 m, ha nincs más jelölve.
 
 ## Fő eredmények
 
@@ -64,7 +68,7 @@ A hatás a penetrációval monoton nő, v_min 3 mellett gyorsulóan: a 75%-ról 
 | A megállások száma a penetrációval csökken | ✅ igazolva, monoton (−19% … −57% 100%-on) |
 | A menetidő alig változik | ✅ igazolva (−0,5 … −0,8%) |
 | A CO₂ érezhetően csökken | ⚠️ csak részben: −1,7% (v_min 5), −3,8% (v_min 3), beépített: −5% |
-| A felszerelés nélküli járművek is profitálnak | ⏳ még nincs külön mérve (M6: felszerelt / nem felszerelt bontás) |
+| A felszerelés nélküli járművek is profitálnak | ✅ igazolva: v_min 3, 75%-nál a sima autók megállásszáma 2,47 → 1,79 (−28%) |
 | Csúcsforgalomban csökken az előny | ⏳ az S5 (forgalmi terhelés) még nem futott |
 
 ## Korlátok
