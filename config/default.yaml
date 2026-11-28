@@ -18,6 +18,13 @@ v2x:
 rsu:
   scope: corridor     # corridor: csak a folyosó lámpáinál | all: minden lámpánál
 
+glosa:
+  enabled: true
+  min_speed: 5.0          # v_min (m/s): ennél lassabbat nem ajánlunk, inkább megáll
+  max_speed_factor: 1.1   # v_max = sávhatár × ez (a beépített device.glosa alapértéke is 1.1)
+  horizon_cycles: 2.0     # ennyi lámpacikluson belül keresünk zöld ablakot
+  speed_tolerance: 0.1    # (m/s) ennél kisebb célsebesség-változásra nem küldünk új parancsot
+
 viz:
   circle_points: 48   # ennyi pontból áll egy hatótávkör
   circle_layer: 0     # a körök az utak alatt: a járművek ne kerüljenek a kör alá
@@ -27,6 +34,9 @@ viz:
     non_v2x: [128, 128, 128, 255]
     v2x_out_of_range: [0, 200, 200, 255]
     v2x_in_range: [0, 220, 0, 255]
+    glosa_pass: [0, 220, 0, 255]       # áthalad / gyorsít: zöld
+    glosa_slow: [255, 210, 0, 255]     # GLOSA-lassítás: sárga
+    glosa_stop: [230, 30, 30, 255]     # megáll: piros
     rsu_idle: [0, 140, 255, 20]
     rsu_active: [0, 140, 255, 55]
     comm_line: [255, 255, 255, 200]

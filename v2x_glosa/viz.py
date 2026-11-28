@@ -10,11 +10,16 @@ import math
 import traci
 
 from v2x_glosa.config import Color, VizConfig
+from v2x_glosa.glosa import Advice, GlosaState
 from v2x_glosa.rsu import Point, Rsu
 from v2x_glosa.v2x import Coverage, V2XState
 
 CIRCLE_PREFIX = "rsu_circle_"
 LINE_PREFIX = "v2x_line_"
+MS_TO_KMH = 3.6
+
+# A jármű megjelenített állapota: kommunikációs állapot, vagy ha van ajánlás, a GLOSA-állapot
+DisplayState = V2XState | GlosaState
 
 
 def circle_shape(center: Point, radius: float, points: int) -> list[Point]:
@@ -33,11 +38,15 @@ class V2XViz:
         self._cfg = cfg
         self._active: dict[str, bool] = {}  # rsu_id -> volt-e kiszolgált jármű az előző lépésben
         self._lines: set[str] = set()  # jármű-azonosítók, akikhez most vonal tartozik
-        self._vehicle_state: dict[str, V2XState] = {}
-        self._state_colors: dict[V2XState, Color] = {
+        self._vehicle_state: dict[str, DisplayState] = {}
+        self._state_colors: dict[DisplayState, Color] = {
             V2XState.NON_V2X: cfg.colors.non_v2x,
             V2XState.OUT_OF_RANGE: cfg.colors.v2x_out_of_range,
             V2XState.IN_RANGE: cfg.colors.v2x_in_range,
+            GlosaState.PASS: cfg.colors.glosa_pass,
+            GlosaState.ACCELERATE: cfg.colors.glosa_pass,
+            GlosaState.SLOW_DOWN: cfg.colors.glosa_slow,
+            GlosaState.STOP: cfg.colors.glosa_stop,
         }
 
     def setup(self) -> None:
@@ -52,10 +61,17 @@ class V2XViz:
             )
             self._active[rsu.rsu_id] = False
 
-    def update(self, coverage: Coverage, serving: dict[str, str], states: dict[str, V2XState]) -> None:
+    def update(
+        self,
+        coverage: Coverage,
+        serving: dict[str, str],
+        states: dict[str, DisplayState],
+        advices: dict[str, Advice],
+    ) -> None:
         self._update_circles(coverage)
         self._update_lines(coverage, serving)
         self._update_vehicle_colors(states)
+        self._update_parameters(advices)
 
     def forget(self, vehicle_ids: list[str]) -> None:
         """Célba ért járművek kivezetése a gyorsítótárakból (a vonalukat a következő update törli)."""
@@ -91,8 +107,18 @@ class V2XViz:
                 )
         self._lines = set(wanted)
 
-    def _update_vehicle_colors(self, states: dict[str, V2XState]) -> None:
+    def _update_vehicle_colors(self, states: dict[str, DisplayState]) -> None:
         for veh_id, state in states.items():
             if self._vehicle_state.get(veh_id) != state:
                 traci.vehicle.setColor(veh_id, self._state_colors[state])
                 self._vehicle_state[veh_id] = state
+
+    @staticmethod
+    def _update_parameters(advices: dict[str, Advice]) -> None:
+        """Az ajánlás a GUI-ban: jobb klikk a járműre → Show Parameter (glosa.*)."""
+        for veh_id, advice in advices.items():
+            target = "-" if advice.target_speed is None else f"{advice.target_speed * MS_TO_KMH:.0f}"
+            window = "-" if advice.window is None else f"{advice.window.start:.0f}–{advice.window.end:.0f}"
+            traci.vehicle.setParameter(veh_id, "glosa.state", advice.state.value)
+            traci.vehicle.setParameter(veh_id, "glosa.target_kmh", target)
+            traci.vehicle.setParameter(veh_id, "glosa.green_window_s", window)

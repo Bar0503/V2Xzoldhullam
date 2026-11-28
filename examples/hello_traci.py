@@ -59,6 +59,11 @@ def main() -> None:
                 sim_time = traci.simulation.getTime()
                 vehicle_count = traci.vehicle.getIDCount()
                 print(f"lépés {step:3d} | t = {sim_time:5.1f} s | járművek a hálózaton: {vehicle_count}")
+                # A lámpa állapota és a váltásig hátralévő idő: ez a GLOSA két alapbemenete (M3).
+                for tls_id in traci.trafficlight.getIDList():
+                    state = traci.trafficlight.getRedYellowGreenState(tls_id)
+                    time_to_switch = traci.trafficlight.getNextSwitch(tls_id) - sim_time
+                    print(f"         lámpa {tls_id}: {state} | váltás {time_to_switch:4.1f} s múlva")
     finally:
         traci.close()
 

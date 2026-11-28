@@ -13,9 +13,12 @@ SUMO-forgalomszimuláció Debrecen valós térképén. Útmenti egységek (RSU) 
 | M0 – Környezet | kész |
 | M1 – Debreceni hálózat | kész |
 | M2 – RSU-k és hatótáv | kész |
-| M3 – GLOSA | következik |
+| M3 – GLOSA | kész |
+| M4 – Mérés | következik |
 
-Részletek: [docs/M0_kornyezet.md](docs/M0_kornyezet.md), [docs/M1_halozat.md](docs/M1_halozat.md), [docs/M2_rsu.md](docs/M2_rsu.md), haladási napló: [docs/NAPLO.md](docs/NAPLO.md).
+Részletek: [docs/M0_kornyezet.md](docs/M0_kornyezet.md), [docs/M1_halozat.md](docs/M1_halozat.md), [docs/M2_rsu.md](docs/M2_rsu.md), [docs/M3_glosa.md](docs/M3_glosa.md), haladási napló: [docs/NAPLO.md](docs/NAPLO.md).
+
+**Első eredmény** (100% V2X, 200 m, v_min = 3 m/s, egy seed): a megállások száma a folyosón 2,44-ről 1,60-ra csökken járművenként, a várakozás 63 s-ról 39 s-ra, a menetidő változatlan.
 
 ![RSU-k a Füredi úton](docs/media/m2_rsu_zoom.png)
 
@@ -35,6 +38,7 @@ source .venv/bin/activate
 
 ```bash
 bash scenario/build_network.sh            # hálózat + forgalom újraépítése (opcionális, a kész fájlok a repóban vannak)
+python -m v2x_glosa.runner --gui --penetration 1.0 --track corridor_EB.2   # GLOSA-demó követett járművel
 python -m v2x_glosa.runner --gui          # V2X GUI-demó (RSU-körök, kommunikációs vonalak)
 python -m v2x_glosa.runner                # ugyanez fej nélkül
 python -m pytest                          # egységtesztek
@@ -45,6 +49,8 @@ sumo-gui -c scenario/debrecen.sumocfg     # csak a forgalom, V2X nélkül
 
 - A lámpaprogramokat a netconvert generálja (fix idejű, 90 s-os ciklus), **nem a valós debreceni időzítések**. Az eredmények a módszert mutatják be, nem a konkrét csomópontokat.
 - A forgalom szintetikus: véletlen háttérforgalom és célzott folyosóforgalom, fix seed-del.
+- A V2X-kommunikáció geometriai modell (euklideszi hatótáv), hálózati szimulátor nélkül.
+- A GLOSA állandó sebességű érkezéssel számol, és (egyelőre) nem veszi figyelembe a lámpa előtti sort.
 
 ## Környezet
 

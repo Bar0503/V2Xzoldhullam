@@ -41,10 +41,22 @@ class RsuConfig:
 
 
 @dataclass(frozen=True)
+class GlosaConfig:
+    enabled: bool
+    min_speed: float
+    max_speed_factor: float
+    horizon_cycles: float
+    speed_tolerance: float
+
+
+@dataclass(frozen=True)
 class VizColors:
     non_v2x: Color
     v2x_out_of_range: Color
     v2x_in_range: Color
+    glosa_pass: Color
+    glosa_slow: Color
+    glosa_stop: Color
     rsu_idle: Color
     rsu_active: Color
     comm_line: Color
@@ -65,6 +77,7 @@ class Config:
     simulation: SimulationConfig
     v2x: V2XConfig
     rsu: RsuConfig
+    glosa: GlosaConfig
     viz: VizConfig
 
 
@@ -78,11 +91,19 @@ def _color(value: list[int]) -> Color:
 def config_from_dict(raw: dict[str, Any]) -> Config:
     """Nyers (YAML-ből olvasott) szótárból Config; itt ellenőrizzük az értékhatárokat is."""
     scen, sim, v2x, rsu, viz = raw["scenario"], raw["simulation"], raw["v2x"], raw["rsu"], raw["viz"]
+    gl = raw["glosa"]
     cfg = Config(
         scenario=ScenarioConfig(Path(scen["sumocfg"]), Path(scen["net_file"]), str(scen["corridor_street"])),
         simulation=SimulationConfig(int(sim["seed"]), float(sim["end_s"]), int(sim["gui_delay_ms"])),
         v2x=V2XConfig(float(v2x["penetration"]), float(v2x["range_m"]), str(v2x["v2x_type"])),
         rsu=RsuConfig(str(rsu["scope"])),
+        glosa=GlosaConfig(
+            bool(gl["enabled"]),
+            float(gl["min_speed"]),
+            float(gl["max_speed_factor"]),
+            float(gl["horizon_cycles"]),
+            float(gl["speed_tolerance"]),
+        ),
         viz=VizConfig(
             int(viz["circle_points"]),
             int(viz["circle_layer"]),
@@ -95,6 +116,8 @@ def config_from_dict(raw: dict[str, Any]) -> Config:
         raise ValueError(f"v2x.penetration 0 és 1 között legyen, kaptam: {cfg.v2x.penetration}")
     if cfg.v2x.range_m <= 0:
         raise ValueError(f"v2x.range_m pozitív legyen, kaptam: {cfg.v2x.range_m}")
+    if not 0 < cfg.glosa.min_speed:
+        raise ValueError(f"glosa.min_speed pozitív legyen, kaptam: {cfg.glosa.min_speed}")
     if cfg.rsu.scope not in VALID_SCOPES:
         raise ValueError(f"rsu.scope értéke {VALID_SCOPES} egyike legyen, kaptam: {cfg.rsu.scope}")
     return cfg
