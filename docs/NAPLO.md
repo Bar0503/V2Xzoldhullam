@@ -103,3 +103,11 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Commitok:** `9b743ba` – `M7: folyosó kiterjesztése mind a 6 lámpára, sorhossz-tudatos GLOSA, újrafuttatott mátrix`
 - **Ráfordított idő:** 4 óra
 - **Állapot:** kész
+
+## 2026-11-28 · M8 – Csomagolás
+- **Mit csináltunk:** Elkészült a demó-GIF a README tetejére (`experiments/record_demo.py`: sumo-gui képkockák `gui.screenshot`-tal, Pillow-os összefűzés, 3,8 MB). Bekerült a MIT licenc (`LICENSE`, az OSM-adat ODbL-megjelölésével), és elkészült a végleges README (mit látsz, eredmények, gyorsindítás, parancsok, felépítés, korlátok, licenc). Lefutott a „15 perces” próba egy friss klónnal: telepítés, tesztek, futtatás és egy S0-mátrix kb. 1 perc 40 s alatt, és a számok pontosan egyeztek a repóbeliekkel. Összefoglaló: `docs/M8_csomagolas.md`.
+- **Döntések (és miért):** MIT a kódra (Barni döntése), az OSM-adat ODbL alatt marad. A GIF Pillow-val készül, mert az ffmpeg nincs a gépen, és így nem kell új rendszerfüggőség. A git-történetet nem írtuk át, mert a mérföldkövenkénti commitok már rendezettek és publikusak. A runner egy általános `on_step` visszahívást kapott, a demófelvétel ezt használja.
+- **Problémák és megoldások:** Az első GIF-en (1100%-os nagyítás) a járművek alig látszottak, ezért 2200%-os nagyítással és 640 px szélességgel készült újra (6,8 MB helyett 3,8 MB).
+- **Commitok:** `bd720a4` – `M8: demó-GIF, MIT licenc, végleges README`, `M8: csomagolás dokumentálása, napló`
+- **Ráfordított idő:** 2,5 óra
+- **Állapot:** kész

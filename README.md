@@ -74,7 +74,7 @@ v2x_glosa/     runner.py (fő ciklus) · rsu.py · v2x.py (hatótáv, csomagvesz
 experiments/   run_batch.py (párhuzamos mátrix), record_demo.py (GIF)
 analysis/      aggregate.py, compare.py, plots.py
 tests/         pytest-tesztek (döntés, zöld ablakok, sor, mérőszámok, mátrix)
-docs/          mérföldkövenkénti leírások (M0–M7), EREDMENYEK.md, NAPLO.md, ábrák
+docs/          mérföldkövenkénti leírások (M0–M8), EREDMENYEK.md, NAPLO.md, ábrák
 ```
 
 A GLOSA-döntés (`glosa.py`) TraCI nélküli, tiszta függvény: bemenete a stopvonal távolsága, a jármű saját tempója és a zöld ablakok, kimenete az állapot és a célsebesség. Részletes, soronkénti magyarázat: [docs/M3_glosa.md](docs/M3_glosa.md).
