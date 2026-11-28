@@ -1,0 +1,11 @@
+# Rögzített verziók a reprodukálhatósághoz (telepítés: bash scripts/setup_env.sh)
+# SUMO 1.28 a PyPI-ról: a bináris (sumo, sumo-gui, netconvert ...) és a tools/ mappa is a venv-be kerül.
+eclipse-sumo==1.28.0
+traci==1.28.0
+sumolib==1.28.0
+libsumo==1.28.0
+
+# Elemzés és konfiguráció
+pandas==3.1.1
+matplotlib==3.11.2
+PyYAML==6.0.4
