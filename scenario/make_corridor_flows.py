@@ -98,7 +98,7 @@ def write_flows(path: str, ends: list[CorridorEnds], begin: int, end: int, vehs_
         for e in ends:
             f.write(
                 f'    <flow id="corridor_{e.direction}" type="{VEHICLE_TYPE}" begin="{begin}" end="{end}" '
-                f"from={quoteattr(e.from_edge)} to={quoteattr(e.to_edge)} vehsPerHour=\"{vehs_per_hour}\" "
+                f'from={quoteattr(e.from_edge)} to={quoteattr(e.to_edge)} vehsPerHour="{vehs_per_hour}" '
                 'departLane="best" departSpeed="max"/>\n'
             )
         f.write("</routes>\n")

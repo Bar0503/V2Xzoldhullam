@@ -145,6 +145,11 @@ def config_from_dict(raw: dict[str, Any]) -> Config:
             VizColors(**{name: _color(rgba) for name, rgba in viz["colors"].items()}),
         ),
     )
+    return validate_config(cfg)
+
+
+def validate_config(cfg: Config) -> Config:
+    """Értékhatárok ellenőrzése. A parancssori felülírások után is meg kell hívni (runner, run_batch)."""
     if not 0.0 <= cfg.v2x.penetration <= 1.0:
         raise ValueError(f"v2x.penetration 0 és 1 között legyen, kaptam: {cfg.v2x.penetration}")
     if cfg.v2x.range_m <= 0:
@@ -153,7 +158,7 @@ def config_from_dict(raw: dict[str, Any]) -> Config:
         raise ValueError(f"v2x.packet_loss 0 és 1 között legyen, kaptam: {cfg.v2x.packet_loss}")
     if cfg.v2x.delay_steps < 0:
         raise ValueError(f"v2x.delay_steps nem lehet negatív, kaptam: {cfg.v2x.delay_steps}")
-    if not 0 < cfg.glosa.min_speed:
+    if not cfg.glosa.min_speed > 0:
         raise ValueError(f"glosa.min_speed pozitív legyen, kaptam: {cfg.glosa.min_speed}")
     if cfg.rsu.scope not in VALID_SCOPES:
         raise ValueError(f"rsu.scope értéke {VALID_SCOPES} egyike legyen, kaptam: {cfg.rsu.scope}")

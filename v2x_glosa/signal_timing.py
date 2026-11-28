@@ -6,9 +6,8 @@ a programot (egyszer, mert fix idejű) és lépésenként az aktuális fázist.
 
 from __future__ import annotations
 
-from v2x_glosa.sim import traci
-
 from v2x_glosa.glosa import GreenWindow
+from v2x_glosa.sim import traci
 
 GREEN_STATES = frozenset("Gg")  # G: elsőbbséggel zöld, g: zöld, de elsőbbséget kell adni
 
@@ -71,6 +70,4 @@ class SignalTiming:
         now = traci.simulation.getTime()
         remaining = traci.trafficlight.getNextSwitch(self.tls_id) - now
         phase = traci.trafficlight.getPhase(self.tls_id)
-        return green_windows(
-            self._states, self._durations, phase, remaining, link_index, horizon_cycles * self.cycle_s
-        )
+        return green_windows(self._states, self._durations, phase, remaining, link_index, horizon_cycles * self.cycle_s)

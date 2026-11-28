@@ -2,6 +2,8 @@
 
 Dátum: 2026-11-28
 
+> **Későbbi módosítás (M5):** átfedő köröknél a kiszolgáló RSU már nem egyszerűen a legközelebbi, hanem a jármű következő lámpájához tartozó RSU, ha a jármű annak a körében van (`assign_serving`). Ez az M2-ben még a legközelebbi volt (`assign_to_nearest`). Lásd [M5_kiserletek.md](M5_kiserletek.md).
+
 ![Áttekintés: 6 RSU a Füredi úton](media/m2_overview.png)
 ![Egy RSU közelről: zöld = kiszolgált V2X-es jármű, szürke = nem V2X, fehér vonal = kommunikáció](media/m2_rsu_zoom.png)
 

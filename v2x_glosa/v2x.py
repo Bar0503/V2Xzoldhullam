@@ -12,10 +12,10 @@ import random
 from collections.abc import Callable, Iterable
 from enum import Enum
 
-from v2x_glosa.sim import traci
 import traci.constants as tc
 
 from v2x_glosa.rsu import Point, Rsu
+from v2x_glosa.sim import traci
 
 POI_PREFIX = "v2x_poi_"
 INVISIBLE: tuple[int, int, int, int] = (0, 0, 0, 0)

@@ -1,8 +1,16 @@
 [project]
 name = "v2x-glosa-debrecen"
-version = "0.2.0"
+version = "1.0.0"
 description = "V2X / GLOSA forgalomszimuláció Debrecen valós térképén (SUMO + TraCI)"
 requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = [".venv", "output"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "SIM", "I"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

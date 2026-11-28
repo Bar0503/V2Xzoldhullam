@@ -2,6 +2,8 @@
 
 Dátum: 2026-11-28
 
+> **Későbbi módosítások:** (1) Az M5 óta a gyorsulás szórását a TraCI-ból (`getAcceleration`) számoljuk, nem az FCD-ből. Az FCD kapcsolható (`--no-fcd`), és csak a tér–idő ábrához kell. A gyűjtő osztály neve `CorridorCollector`. (2) Az alábbi számok egyetlen seed eredményei a régi, 4 lámpás folyosón. A végleges számok: [EREDMENYEK.md](EREDMENYEK.md).
+
 ## Első hivatalos számok (Füredi úti folyosó, 400 jármű, seed 42, 200 m hatótáv)
 
 | Futás | Megállás / jármű | Várakozás (s) | Menetidő (s) | Időveszteség (s) | CO₂ (g/km) | Üzemanyag (l/100 km) | Gyorsulás szórása (m/s²) | Zöldre érkezés |

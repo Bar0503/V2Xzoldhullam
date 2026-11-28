@@ -11,5 +11,6 @@ matplotlib==3.11.2
 PyYAML==6.0.4
 pillow==13.0.0   # a demó-GIF összefűzéséhez (experiments/record_demo.py)
 
-# Tesztelés
+# Tesztelés és kódminőség (ruff check . / ruff format --check .; beállítás: pyproject.toml)
 pytest==9.2.0
+ruff==0.17.6

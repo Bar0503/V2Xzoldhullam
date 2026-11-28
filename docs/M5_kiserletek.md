@@ -6,7 +6,7 @@ Dátum: 2026-11-28 · Eredmények: [EREDMENYEK.md](EREDMENYEK.md)
 
 ```bash
 # WSL terminál, aktivált venv, a repó gyökeréből
-python experiments/run_batch.py                 # a teljes mátrix (120 futás, kb. 100 s 8 szálon); a kész futásokat kihagyja
+python experiments/run_batch.py                 # a teljes mátrix (160 futás, kb. 160 s 8 szálon); a kész futásokat kihagyja
 python experiments/run_batch.py --only S3 --force
 python analysis/aggregate.py                    # → results/summary.csv + Markdown-táblázat
 ```
@@ -21,8 +21,9 @@ python analysis/aggregate.py                    # → results/summary.csv + Mark
 | S2 | hatótáv 100 / 200 / 300 m, 50%-on | 3 |
 | S3 | csomagvesztés 0 / 20% × késleltetés 0 / 2 lépés, 100%-on | 4 |
 | S4, S4_vmin3 | beépített `device.glosa`, ugyanazok a penetrációk | 8 |
+| S6, S6_vmin3 | (M7) sorhossz-tudatos saját GLOSA, ugyanazok a penetrációk | 8 |
 
-Mindegyik 5 seed-del (1–5) fut, összesen 120 futás. Egy listás paraméter a változatok Descartes-szorzatát adja. A mappanév a paraméterekből áll össze, pl. `output/S3/p1.00_loss0.20_d2/s3/`. FCD csak a tér–idő ábrához kijelölt 3 futásban készül (`fcd_runs`), így az egész kimenet kb. 170 MB.
+Mindegyik 5 seed-del (1–5) fut, összesen 160 futás (az M5-ben még 120, az S6 az M7-ben került be). Egy listás paraméter a változatok Descartes-szorzatát adja. A mappanév a paraméterekből áll össze, pl. `output/S3/p1.00_loss0.20_d2/s3/`. FCD csak a tér–idő ábrához kijelölt 4 futásban készül (`fcd_runs`), így az egész kimenet kb. 230 MB.
 
 ## Felépítés és döntések
 

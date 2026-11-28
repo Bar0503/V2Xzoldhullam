@@ -2,6 +2,8 @@
 
 Dátum: 2026-11-28
 
+> **Későbbi módosítás (M7):** a folyosó-flow-k eredetileg a Füredi út szélső élein indultak és értek véget, így a 6 lámpából csak 4-en haladtak át. Az M7 óta a Balmazújvárosi úttól a Hadházi útig mennek (2,14 km, mind a 6 lámpa), lásd [M7_sorhossz.md](M7_sorhossz.md). Az alábbi alapeset-számok a régi, 4 lámpás változatra vonatkoznak. A végleges számok: [EREDMENYEK.md](EREDMENYEK.md).
+
 ## Terület és folyosó
 
 - **Próbaimport** (részletek a [naplóban](NAPLO.md), ábra: [media/m1_probaimport.png](media/m1_probaimport.png)):

@@ -29,7 +29,7 @@ import yaml  # noqa: E402
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from v2x_glosa.config import DEFAULT_CONFIG, Config, load_config  # noqa: E402
+from v2x_glosa.config import DEFAULT_CONFIG, Config, load_config, validate_config  # noqa: E402
 from v2x_glosa.runner import run, run_dir  # noqa: E402
 
 EXPERIMENTS = Path("config") / "experiments.yaml"
@@ -66,11 +66,12 @@ def variant_label(params: dict[str, Any]) -> str:
 
 
 def wants_fcd(fcd_runs: list[dict[str, Any]], scenario: str, params: dict[str, Any], seed: int) -> bool:
-    for rule in fcd_runs:
-        if rule.get("scenario") == scenario and rule.get("seed") == seed:
-            if all(params.get(k) == v for k, v in rule.items() if k not in ("scenario", "seed")):
-                return True
-    return False
+    return any(
+        rule.get("scenario") == scenario
+        and rule.get("seed") == seed
+        and all(params.get(k) == v for k, v in rule.items() if k not in ("scenario", "seed"))
+        for rule in fcd_runs
+    )
 
 
 def expand(experiments: dict[str, Any], only: list[str] | None) -> list[Job]:
@@ -84,7 +85,7 @@ def expand(experiments: dict[str, Any], only: list[str] | None) -> list[Job]:
             raise SystemExit(f"Ismeretlen paraméter a(z) {scenario} forgatókönyvben: {sorted(unknown)}")
         keys = list(grid)
         for values in itertools.product(*(grid[k] for k in keys)):
-            params = dict(zip(keys, values))
+            params = dict(zip(keys, values, strict=True))
             for seed in experiments["seeds"]:
                 fcd = wants_fcd(experiments.get("fcd_runs", []), scenario, params, seed)
                 jobs.append(Job(scenario, variant_label(params), params, seed, fcd))
@@ -95,7 +96,7 @@ def configure(base: Config, job: Job) -> Config:
     cfg = replace(base, simulation=replace(base.simulation, seed=job.seed))
     for key, value in job.params.items():
         cfg = PARAMETERS[key][0](cfg, value)
-    return cfg
+    return validate_config(cfg)
 
 
 def run_job(job: Job, config_path: Path) -> tuple[Job, float]:
@@ -119,7 +120,9 @@ def main() -> None:
     base = load_config(args.config)
     jobs = expand(experiments, args.only)
     todo = [
-        j for j in jobs if args.force or not (run_dir(configure(base, j), j.scenario, j.variant) / "metrics.json").exists()
+        j
+        for j in jobs
+        if args.force or not (run_dir(configure(base, j), j.scenario, j.variant) / "metrics.json").exists()
     ]
     print(f"{len(jobs)} futás a mátrixban, ebből {len(todo)} fut most ({args.workers} párhuzamos folyamat)")
 

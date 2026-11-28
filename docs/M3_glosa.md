@@ -2,6 +2,8 @@
 
 Dátum: 2026-11-28
 
+> **Megjegyzés:** az „Első eredmények” táblázat egyetlen seed eredménye a régi, 4 lámpás folyosón, az M5-ös RSU-javítás előtt. A végleges, 5 seed-es számok: [EREDMENYEK.md](EREDMENYEK.md). A döntési logika leírása változatlanul érvényes. Az M7 óta opcionálisan sorhossz-tudatos is (`apply_queue`), lásd [M7_sorhossz.md](M7_sorhossz.md).
+
 | 1. Lassít (sárga) | 2. Begördül | 3. Zöldben áthalad |
 | --- | --- | --- |
 | ![](media/m3_glosa_1.png) | ![](media/m3_glosa_2.png) | ![](media/m3_glosa_3.png) |

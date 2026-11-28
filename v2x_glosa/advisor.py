@@ -6,6 +6,7 @@ az RSU csak a saját csomópontjáról sugároz információt.
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Iterable
 from typing import NamedTuple
 
@@ -110,7 +111,6 @@ class GlosaAdvisor:
 
     def _release(self, veh_id: str) -> None:
         del self._commanded[veh_id]
-        try:
+        # ha a jármű közben elhagyta a hálózatot (pl. teleportálás), nincs mit visszaadni
+        with contextlib.suppress(traci.TraCIException):
             traci.vehicle.setSpeed(veh_id, RELEASE_SPEED)
-        except traci.TraCIException:
-            pass  # a jármű közben elhagyta a hálózatot (pl. teleportálás)

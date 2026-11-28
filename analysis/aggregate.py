@@ -55,7 +55,17 @@ def collect(root: Path) -> pd.DataFrame:
 
 
 def summarize(runs: pd.DataFrame) -> pd.DataFrame:
-    keys = ["scenario", "variant", "penetration", "range_m", "packet_loss", "delay_steps", "v_min", "builtin", "use_queue"]
+    keys = [
+        "scenario",
+        "variant",
+        "penetration",
+        "range_m",
+        "packet_loss",
+        "delay_steps",
+        "v_min",
+        "builtin",
+        "use_queue",
+    ]
     grouped = runs.groupby(keys, dropna=False)
     summary = grouped[METRICS].agg(["mean", "std"])
     summary.columns = [f"{metric}_{stat}" for metric, stat in summary.columns]

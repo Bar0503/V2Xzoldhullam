@@ -108,6 +108,14 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Mit csináltunk:** Elkészült a demó-GIF a README tetejére (`experiments/record_demo.py`: sumo-gui képkockák `gui.screenshot`-tal, Pillow-os összefűzés, 3,8 MB). Bekerült a MIT licenc (`LICENSE`, az OSM-adat ODbL-megjelölésével), és elkészült a végleges README (mit látsz, eredmények, gyorsindítás, parancsok, felépítés, korlátok, licenc). Lefutott a „15 perces” próba egy friss klónnal: telepítés, tesztek, futtatás és egy S0-mátrix kb. 1 perc 40 s alatt, és a számok pontosan egyeztek a repóbeliekkel. Összefoglaló: `docs/M8_csomagolas.md`.
 - **Döntések (és miért):** MIT a kódra (Barni döntése), az OSM-adat ODbL alatt marad. A GIF Pillow-val készül, mert az ffmpeg nincs a gépen, és így nem kell új rendszerfüggőség. A git-történetet nem írtuk át, mert a mérföldkövenkénti commitok már rendezettek és publikusak. A runner egy általános `on_step` visszahívást kapott, a demófelvétel ezt használja.
 - **Problémák és megoldások:** Az első GIF-en (1100%-os nagyítás) a járművek alig látszottak, ezért 2200%-os nagyítással és 640 px szélességgel készült újra (6,8 MB helyett 3,8 MB).
-- **Commitok:** `bd720a4` – `M8: demó-GIF, MIT licenc, végleges README`, `M8: csomagolás dokumentálása, napló`
+- **Commitok:** `bd720a4` – `M8: demó-GIF, MIT licenc, végleges README`, `5476de6` – `M8: csomagolás dokumentálása, napló`
 - **Ráfordított idő:** 2,5 óra
+- **Állapot:** kész
+
+## 2026-11-28 · Végső ellenőrzés
+- **Mit csináltunk:** Átfogó ellenőrzés a projekt egészén. (1) Automatikusan: 38 teszt zöld (új: `tests/test_config.py`), `pip check` rendben, ruff statikus elemzés és formázás (a beállítás bekerült a `pyproject.toml`-ba, a `ruff` a requirements-be). (2) Reprodukálhatóság: a hálózat újraépítése az OSM-ből bitre azonos fájlokat adott (csak a „generated on” időbélyeg változik); az `aggregate.py` bájtra azonos `summary.csv`-t ad; egy futás megismétlése bitre azonos `metrics.json`-t ad; a friss klónos próba (M8) is egyezett. (3) GUI-füstpróba: saját, sorhossz-tudatos és beépített GLOSA. (4) Dokumentáció: a README és az EREDMENYEK számai egyeznek a `summary.csv`-vel; nincs törött belső hivatkozás; az M1–M5 dokumentumokban jelöltük, mi változott később. (5) A git-történet rendezett: minden commit szerzője Bar0503, társszerző-sor sehol nincs.
+- **Döntések (és miért):** A parancssori felülírások (`--penetration` stb.) után is lefut a konfig-ellenőrzés (`validate_config`), és érthető hibaüzenetet ad. A `zip()` hívások `strict=True`-t kaptak, így egy hosszeltérés azonnal kiderül. A verzió 1.0.0 lett.
+- **Problémák és megoldások:** (1) A sorhossz-ábra harmadik panelje az időveszteséget mutatta, ami a beépített GLOSA-nál nem összevethető (a sebességszorzó emelése a viszonyítási alapot is eltolja), ezért CO₂-ra cseréltük. (2) A felszerelt bontás kézzel parszolta a `params.yaml`-t, ezt rendes YAML-olvasásra cseréltük. (3) Egy png-fájlon tévesen futtatható jogosultság volt, ezt levettük, a két shell-szkript futtatható lett.
+- **Commitok:** `Végső ellenőrzés: ruff, konfig-ellenőrzés, ábra- és dokumentációjavítások`
+- **Ráfordított idő:** 2 óra
 - **Állapot:** kész

@@ -46,7 +46,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--track", default="corridor_EB.20", help="a követett jármű (a folyosó-flow-ból)")
-    parser.add_argument("--seconds", type=float, default=260.0, help="ennyi szimulációs másodpercet rögzít az induláskor")
+    parser.add_argument(
+        "--seconds", type=float, default=260.0, help="ennyi szimulációs másodpercet rögzít az induláskor"
+    )
     parser.add_argument("--every", type=int, default=2, help="minden n-edik lépésből lesz képkocka")
     parser.add_argument("--zoom", type=float, default=2200.0, help="a követő kamera nagyítása (%%)")
     parser.add_argument("--out", type=Path, default=OUTPUT_GIF)

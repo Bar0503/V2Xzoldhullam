@@ -50,7 +50,7 @@ A folyosójárművek a tripinfo `vType` mezője alapján két csoportra bontva (
 
 ![Sorhossz-tudatos GLOSA](media/fig_sorhossz.png)
 
-Lásd: [M7_sorhossz.md](M7_sorhossz.md). Az időveszteség a beépített eszköznél azért alacsonyabb, mert az a sebességszorzót emeli, és ezzel a SUMO viszonyítási alapját is. Ezért ez a mérőszám a két rendszer között nem összevethető, a menetidő igen (azonos).
+Lásd: [M7_sorhossz.md](M7_sorhossz.md). Megállás, várakozás és CO₂, v_min 3 mellett. Az időveszteség (`timeLoss`) szándékosan nem szerepel az ábrán: a beépített eszköz menet közben emeli a sebességszorzót, ezzel a SUMO viszonyítási alapját is, így ez a mérőszám a két rendszer között nem összevethető. A menetidő igen, és azonos.
 
 ## Pontosítás: a folyosó lámpái
 

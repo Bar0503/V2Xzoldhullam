@@ -37,7 +37,7 @@ def table(runs: list[Path]) -> str:
     header = "| Futás | " + " | ".join(title for _, title, _ in COLUMNS) + " |"
     sep = "| --- " * (len(COLUMNS) + 1) + "|"
     lines = [header, sep]
-    for run, row in zip(runs, rows):
+    for run, row in zip(runs, rows, strict=True):
         cells = []
         for key, _, fmt in COLUMNS:
             cell = fmt.format(row[key])

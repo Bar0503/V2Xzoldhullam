@@ -7,11 +7,10 @@ from __future__ import annotations
 
 import math
 
-from v2x_glosa.sim import traci
-
 from v2x_glosa.config import Color, VizConfig
 from v2x_glosa.glosa import Advice, GlosaState
 from v2x_glosa.rsu import Point, Rsu
+from v2x_glosa.sim import traci
 from v2x_glosa.v2x import Coverage, V2XState
 
 CIRCLE_PREFIX = "rsu_circle_"

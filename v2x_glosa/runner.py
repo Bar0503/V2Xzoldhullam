@@ -18,11 +18,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from v2x_glosa.sim import traci
 import yaml
 
 from v2x_glosa.advisor import GlosaAdvisor, upcoming_tls
-from v2x_glosa.config import DEFAULT_CONFIG, Config, load_config
+from v2x_glosa.config import DEFAULT_CONFIG, Config, load_config, validate_config
 from v2x_glosa.glosa import GlosaState
 from v2x_glosa.metrics import (
     CorridorCollector,
@@ -32,7 +31,7 @@ from v2x_glosa.metrics import (
     summarize_tripinfo,
 )
 from v2x_glosa.rsu import place_rsus
-from v2x_glosa.sim import USE_LIBSUMO
+from v2x_glosa.sim import USE_LIBSUMO, traci
 from v2x_glosa.v2x import (
     EquipmentAssigner,
     MessageChannel,
@@ -252,6 +251,10 @@ def main() -> None:
         cfg = dataclasses.replace(cfg, glosa=dataclasses.replace(cfg.glosa, builtin=True))
     if args.queue:
         cfg = dataclasses.replace(cfg, glosa=dataclasses.replace(cfg.glosa, use_queue=True))
+    try:
+        cfg = validate_config(cfg)
+    except ValueError as err:
+        raise SystemExit(f"Hibás paraméter: {err}") from err
     summary = run(cfg, args.gui, track=args.track, record=args.record, fcd=not args.no_fcd)
     print(
         f"Lépések: {summary.steps} | V2X-es jármű: {summary.equipped_total} | "

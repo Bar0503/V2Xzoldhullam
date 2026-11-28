@@ -21,7 +21,7 @@ Minden szám megváltozott, a teljes mátrix újrafutott (160 futás, 159 s). Az
 ```python
 discharge = queued_vehicles * headway_s
 shifted = [GreenWindow(w.start + discharge, w.end) for w in windows]
-return [w for w in shifted if w.start < w.end]   # amit a sor teljesen kitölt, kiesik
+return [w for w in shifted if w.start < w.end]  # amit a sor teljesen kitölt, kiesik
 ```
 
 - A mostani zöld (start = 0) is eltolódik: ha még áll a sor, nem gyorsítunk bele.
