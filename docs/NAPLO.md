@@ -55,6 +55,6 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Döntések (és miért):** Csak a Füredi út 6 lámpájánál van RSU (Barni jóváhagyásával), a `scope: all` opció megmaradt. A felismerés context subscription egy láthatatlan POI-ra, mert RSU-nként egyetlen választ ad, és az összevont lámpáknál is működik. A felszereltséget a runner osztja ki induláskor, saját seed-elt `random.Random` példánnyal, így a penetráció egy konfigérték. Átfedésnél a legközelebbi RSU szolgál ki. A tiszta függvények TraCI nélkül tesztelhetők (`classify`, `assign_to_nearest`, `centroid`, `circle_shape`, injektálható `set_type`).
 - **Problémák és megoldások:** A 10-es rétegű, kitöltött körök eltakarták a járműveket, és túl sötétek voltak. Ezért a körök a 0-s rétegre kerültek (az utak alá), halványabb színnel, a vonalak pedig külön, 10-es rétegre (az utak fölé). Az első képernyőképeken a 0-s/1-es rétegű vonalak az utak alatt eltűntek, ezt is ez oldotta meg.
 - **Eredmények:** 50% penetráció, 200 m: 634 V2X-es jármű, egyszerre legfeljebb 48 kiszolgált, átlagosan 26,5 / lépés.
-- **Commitok:** `M2: RSU-k, hatótáv-felismerés és V2X-megjelenítés`
+- **Commitok:** `27032d7` – `M2: RSU-k, hatótáv-felismerés és V2X-megjelenítés`
 - **Ráfordított idő:** 3,5 óra
 - **Állapot:** kész
