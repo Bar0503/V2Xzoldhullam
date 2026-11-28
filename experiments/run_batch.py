@@ -47,6 +47,7 @@ PARAMETERS: dict[str, tuple[Setter, str | None]] = {
     "packet_loss": (lambda c, v: replace(c, v2x=replace(c.v2x, packet_loss=float(v))), "loss{:.2f}"),
     "delay_steps": (lambda c, v: replace(c, v2x=replace(c.v2x, delay_steps=int(v))), "d{:d}"),
     "builtin": (lambda c, v: replace(c, glosa=replace(c.glosa, builtin=bool(v))), None),
+    "use_queue": (lambda c, v: replace(c, glosa=replace(c.glosa, use_queue=bool(v))), None),
 }
 
 

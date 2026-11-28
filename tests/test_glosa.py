@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from v2x_glosa.glosa import GlosaState, GreenWindow, decide, speed_band
+from v2x_glosa.glosa import GlosaState, GreenWindow, apply_queue, decide, speed_band
 from v2x_glosa.signal_timing import green_windows
 
 V_MIN, V_MAX = 5.0, 15.0
@@ -50,6 +50,24 @@ def test_stopped_vehicle_at_green_passes() -> None:
 def test_fast_driver_is_not_told_to_slow_down_to_v_max() -> None:
     # saját tempója 16 m/s > v_max, de v_max-szal is zöldben ér oda -> nincs teendő
     assert decide(100.0, 16.0, V_MIN, V_MAX, [GreenWindow(0.0, 20.0)]).state is GlosaState.PASS
+
+
+def test_apply_queue_delays_green_start_and_drops_full_windows() -> None:
+    windows = [GreenWindow(0.0, 10.0), GreenWindow(20.0, 50.0)]
+    assert apply_queue(windows, 0, 2.0) == windows
+    # 3 álló jármű × 2 s: a mostani zöldből 6 s „elfogy”, a következő 26 s-kor kezdődik
+    assert apply_queue(windows, 3, 2.0) == [GreenWindow(6.0, 10.0), GreenWindow(26.0, 50.0)]
+    # 6 jármű × 2 s = 12 s: a mostani 10 s-os zöldet teljesen kitölti a sor
+    assert apply_queue(windows, 6, 2.0) == [GreenWindow(32.0, 50.0)]
+
+
+def test_queue_aware_decision_slows_more() -> None:
+    # piros, a zöld 20 s múlva; 160 m: sor nélkül 8 m/s, 5 álló járművel (10 s) 160/30 = 5,33 m/s
+    windows = [GreenWindow(20.0, 50.0)]
+    plain = decide(160.0, 13.9, V_MIN, V_MAX, windows)
+    queued = decide(160.0, 13.9, V_MIN, V_MAX, apply_queue(windows, 5, 2.0))
+    assert plain.target_speed == pytest.approx(8.0)
+    assert queued.target_speed == pytest.approx(160.0 / 30.0)
 
 
 def test_speed_band() -> None:

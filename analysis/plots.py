@@ -326,6 +326,37 @@ def fig_equipped(summary: pd.DataFrame) -> Path:
     return save(fig, "fig_felszerelt.png")
 
 
+QUEUE_SERIES = [  # (forgatókönyv, címke, szín, jelölő) — mind v_min 3
+    ("S1_vmin3", "saját GLOSA", OWN, "o"),
+    ("S6_vmin3", "saját GLOSA, sorhossz-tudatos", PLAIN, "s"),
+    ("S4_vmin3", "beépített device.glosa", BUILTIN, "D"),
+]
+
+
+def fig_queue(summary: pd.DataFrame) -> Path:
+    """M7: a sorhossz-tudatos változat a sima saját és a beépített GLOSA mellett (v_min 3)."""
+    base = summary[summary.scenario == "S0"].iloc[0]
+    metrics = [("stops_per_vehicle", "Megállás / jármű"), ("waiting_time_s", "Várakozási idő (s / jármű)"),
+               ("time_loss_s", "Időveszteség (s / jármű)")]  # fmt: skip
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.6))
+    for ax, (metric, title) in zip(axes, metrics):
+        for scenario, label, color, marker in QUEUE_SERIES:
+            rows = summary[summary.scenario == scenario].sort_values("penetration")
+            x = [0.0] + list(rows.penetration * 100)
+            y = [base[metric + "_mean"]] + list(rows[metric + "_mean"])
+            s = [base[metric + "_std"]] + list(rows[metric + "_std"].fillna(0))
+            ax.errorbar(x, y, yerr=s, color=color, marker=marker, markersize=MARKER, linewidth=LINE_W, capsize=3, label=label)
+        ax.set_title(title)
+        ax.set_xlabel("V2X-penetráció (%)")
+        ax.set_xticks([0, 25, 50, 75, 100])
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.suptitle("M7: sorhossz-tudatos GLOSA (v_min 3 m/s, 5 seed, ± szórás)",
+                 x=0.01, ha="left", y=0.995, fontsize=12, fontweight="bold")  # fmt: skip
+    fig.legend(handles, labels, loc="upper left", bbox_to_anchor=(0.01, 0.93), ncol=3)
+    fig.subplots_adjust(top=0.76, bottom=0.14, wspace=0.25)
+    return save(fig, "fig_sorhossz.png")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.parse_args()
@@ -339,6 +370,8 @@ def main() -> None:
     fig_speed_profile(corridor)
     fig_range_and_comm(summary)
     fig_equipped(summary)
+    if (summary.scenario == "S6_vmin3").any():
+        fig_queue(summary)
 
 
 if __name__ == "__main__":

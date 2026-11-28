@@ -4,7 +4,7 @@ SUMO-forgalomszimuláció Debrecen valós térképén. Útmenti egységek (RSU) 
 
 **Kutatási kérdés:** mennyivel csökken a megállások száma, a várakozási idő és a CO₂-kibocsátás a V2X-penetráció (0–100%) és a kommunikációs hatótáv függvényében?
 
-**Helyszín:** a Füredi út folyosója (kb. 1,8 km; a mért járművek 4 lámpás csomóponton haladnak át, RSU mind a 6 Füredi úti lámpánál áll) és környéke, OpenStreetMap-adatokból.
+**Helyszín:** a Füredi út folyosója a Balmazújvárosi úttól a Hadházi útig (2,1 km, 6 lámpás csomópont, mindegyiknél RSU) és környéke, OpenStreetMap-adatokból.
 
 ![Tér–idő diagram: GLOSA nélkül és GLOSA-val](docs/media/fig_ter_ido.png)
 
@@ -19,22 +19,23 @@ SUMO-forgalomszimuláció Debrecen valós térképén. Útmenti egységek (RSU) 
 | M4 – Mérés | kész |
 | M5 – Kísérletfuttató | kész |
 | M6 – Eredményábrák | kész |
-| M7 – Látványos extra | következik |
+| M7 – Sorhossz-tudatos GLOSA | kész |
+| M8 – Csomagolás | következik |
 
-Részletek: [docs/M0_kornyezet.md](docs/M0_kornyezet.md), [docs/M1_halozat.md](docs/M1_halozat.md), [docs/M2_rsu.md](docs/M2_rsu.md), [docs/M3_glosa.md](docs/M3_glosa.md), [docs/M4_meres.md](docs/M4_meres.md), [docs/M5_kiserletek.md](docs/M5_kiserletek.md), haladási napló: [docs/NAPLO.md](docs/NAPLO.md).
+Részletek: [docs/M0_kornyezet.md](docs/M0_kornyezet.md), [docs/M1_halozat.md](docs/M1_halozat.md), [docs/M2_rsu.md](docs/M2_rsu.md), [docs/M3_glosa.md](docs/M3_glosa.md), [docs/M4_meres.md](docs/M4_meres.md), [docs/M5_kiserletek.md](docs/M5_kiserletek.md), [docs/M6_abrak.md](docs/M6_abrak.md), [docs/M7_sorhossz.md](docs/M7_sorhossz.md), haladási napló: [docs/NAPLO.md](docs/NAPLO.md).
 
 ## Eredmények
 
-Füredi úti folyosó, 200 m hatótáv, 5 seed átlaga ± szórása. Részletek és a többi forgatókönyv: [docs/EREDMENYEK.md](docs/EREDMENYEK.md).
+Füredi úti folyosó (6 lámpa), 200 m hatótáv, 100% penetráció, 5 seed átlaga ± szórása. Részletek és a többi forgatókönyv: [docs/EREDMENYEK.md](docs/EREDMENYEK.md).
 
 | Változat | Megállás / jármű | Várakozás (s) | Menetidő (s) | CO₂ (g/km) | Zöldre érkezés |
 | --- | --- | --- | --- | --- | --- |
-| Nincs V2X | 2,47 ± 0,03 | 62,9 ± 0,7 | 219,4 | 252,3 | 40% |
-| Saját GLOSA, 100%, v_min 5 m/s | 1,99 ± 0,03 (−19%) | 53,5 ± 0,4 (−15%) | 218,4 | 248,1 (−2%) | 52% |
-| Saját GLOSA, 100%, v_min 3 m/s | 1,06 ± 0,03 (−57%) | 19,1 ± 0,5 (−70%) | 217,6 | 242,6 (−4%) | 75% |
-| SUMO device.glosa, 100%, v_min 3 m/s | 0,70 ± 0,04 (−72%) | 24,0 ± 1,3 (−62%) | 217,8 | 239,6 (−5%) | 84% |
+| Nincs V2X | 2,67 ± 0,05 | 66,4 ± 0,7 | 254,8 | 247,2 | 58% |
+| Saját GLOSA, v_min 5 m/s | 2,23 ± 0,03 (−16%) | 61,0 ± 0,8 (−8%) | 254,0 | 244,0 (−1%) | 66% |
+| Saját GLOSA, v_min 3 m/s | 1,17 ± 0,04 (−56%) | 24,6 ± 1,2 (−63%) | 252,5 | 239,3 (−3%) | 81% |
+| SUMO device.glosa, v_min 3 m/s | 1,07 ± 0,03 (−60%) | 33,0 ± 0,6 (−50%) | 253,0 | 236,9 (−4%) | 83% |
 
-A megállások és a várakozás a penetrációval monoton csökken, a menetidő nem változik, a CO₂ csak néhány százalékkal csökken. A felszerelés nélküli autók is profitálnak (75%-nál −28% megállás). 20% csomagvesztés gyakorlatilag nem számít, 2 s késleltetés viszont rontja a menetidőt és a CO₂-t.
+A megállások és a várakozás a penetrációval monoton csökken, a menetidő nem változik, a CO₂ csak néhány százalékkal csökken. A felszerelés nélküli autók is profitálnak (75%-nál −32% megállás). A sorhossz-tudatos változat alacsony penetráción a V2X-es autók megállásait további 13%-kal csökkenti. 20% csomagvesztés nem számít, 2 s késleltetés viszont minden mérőszámot ront.
 
 ![A penetráció hatása](docs/media/fig_penetracio.png)
 
@@ -74,7 +75,7 @@ sumo-gui -c scenario/debrecen.sumocfg     # csak a forgalom, V2X nélkül
 - A lámpaprogramokat a netconvert generálja (fix idejű, 90 s-os ciklus), **nem a valós debreceni időzítések**. Az eredmények a módszert mutatják be, nem a konkrét csomópontokat.
 - A forgalom szintetikus: véletlen háttérforgalom és célzott folyosóforgalom, fix seed-del.
 - A V2X-kommunikáció geometriai modell (euklideszi hatótáv), hálózati szimulátor nélkül.
-- A GLOSA állandó sebességű érkezéssel számol, és (egyelőre) nem veszi figyelembe a lámpa előtti sort.
+- A GLOSA állandó sebességű érkezéssel számol; a lámpa előtti sort (opcionálisan, `--queue`) az álló járművek száma × 2 s közelíti.
 
 ## Környezet
 

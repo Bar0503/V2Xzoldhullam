@@ -10,7 +10,7 @@ from collections.abc import Iterable
 from typing import NamedTuple
 
 from v2x_glosa.config import GlosaConfig
-from v2x_glosa.glosa import Advice, GreenWindow, decide
+from v2x_glosa.glosa import Advice, GreenWindow, apply_queue, decide
 from v2x_glosa.rsu import Rsu
 from v2x_glosa.signal_timing import SignalTiming
 from v2x_glosa.sim import traci
@@ -90,7 +90,10 @@ class GlosaAdvisor:
             return None  # a következő lámpája nem ennek az RSU-nak a lámpája
         desired = traci.vehicle.getAllowedSpeed(veh_id)  # sávhatár × a jármű saját sebességszorzója
         lane_limit = desired / traci.vehicle.getSpeedFactor(veh_id)
-        windows = self._timing[tls_id].windows(nxt.link_index, self._cfg.horizon_cycles)
+        timing = self._timing[tls_id]
+        windows = timing.windows(nxt.link_index, self._cfg.horizon_cycles)
+        if self._cfg.use_queue:
+            windows = apply_queue(windows, timing.queue_length(nxt.link_index), self._cfg.saturation_headway_s)
         return decide(
             nxt.distance_m,
             desired,

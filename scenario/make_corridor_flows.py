@@ -47,10 +47,46 @@ def find_corridor_ends(net: sumolib.net.Net, street: str) -> list[CorridorEnds]:
 
     eastbound = [e for e in edges if to_x(e) > from_x(e)]
     westbound = [e for e in edges if to_x(e) < from_x(e)]
+    eb_first, eb_last = min(eastbound, key=from_x), max(eastbound, key=to_x)
+    wb_first, wb_last = max(westbound, key=from_x), min(westbound, key=to_x)
+    # Ha az utca egy lámpás csomópontnál kezdődik/végződik, a flow-t egy éllel túlvisszük rajta,
+    # különben a jármű a szélső lámpákon nem halad át (az utca a csomópont után más néven folytatódik).
     return [
-        CorridorEnds("EB", min(eastbound, key=from_x).getID(), max(eastbound, key=to_x).getID()),
-        CorridorEnds("WB", max(westbound, key=from_x).getID(), min(westbound, key=to_x).getID()),
+        CorridorEnds(
+            "EB",
+            extend_before(eb_first, key=from_x, westward=True).getID(),
+            extend_after(eb_last, key=to_x, eastward=True).getID(),
+        ),
+        CorridorEnds(
+            "WB",
+            extend_before(wb_first, key=from_x, westward=False).getID(),
+            extend_after(wb_last, key=to_x, eastward=False).getID(),
+        ),
     ]
+
+
+def is_signal(node: sumolib.net.node.Node) -> bool:
+    return node.getType() == "traffic_light"
+
+
+def extend_before(edge: sumolib.net.edge.Edge, key, westward: bool) -> sumolib.net.edge.Edge:
+    """Ha az él lámpás csomópontból indul, a csomópontba a folyosó irányából (legszélsőbb) befutó él."""
+    node = edge.getFromNode()
+    if not is_signal(node):
+        return edge
+    incoming = [e for e in node.getIncoming() if e.getFromNode() != edge.getToNode()]
+    pick = min if westward else max
+    return pick(incoming, key=key) if incoming else edge
+
+
+def extend_after(edge: sumolib.net.edge.Edge, key, eastward: bool) -> sumolib.net.edge.Edge:
+    """Ha az él lámpás csomópontba fut, a csomópontból a folyosó irányában (legszélsőbb) kifutó él."""
+    node = edge.getToNode()
+    if not is_signal(node):
+        return edge
+    outgoing = [e for e in node.getOutgoing() if e.getToNode() != edge.getFromNode()]
+    pick = max if eastward else min
+    return pick(outgoing, key=key) if outgoing else edge
 
 
 def write_flows(path: str, ends: list[CorridorEnds], begin: int, end: int, vehs_per_hour: int) -> None:
@@ -68,10 +104,15 @@ def write_flows(path: str, ends: list[CorridorEnds], begin: int, end: int, vehs_
         f.write("</routes>\n")
 
 
-def write_edge_selection(path: str, net: sumolib.net.Net, street: str) -> None:
-    """A folyosó éleinek listája SUMO-kijelölésformátumban (edge:ID), pl. az FCD-kimenet szűréséhez."""
+def write_edge_selection(path: str, net: sumolib.net.Net, street: str, ends: list[CorridorEnds]) -> None:
+    """A folyosó éleinek listája SUMO-kijelölésformátumban (edge:ID), pl. az FCD-kimenet szűréséhez.
+
+    Az utca élein felül a flow-k végpontjait is tartalmazza (a szélső lámpákon túli hosszabbítást).
+    """
+    edges = {e.getID() for e in net.getEdges() if e.getName() == street}
+    edges |= {end.from_edge for end in ends} | {end.to_edge for end in ends}
     with open(path, "w", encoding="utf-8") as f:
-        for edge in sorted(e.getID() for e in net.getEdges() if e.getName() == street):
+        for edge in sorted(edges):
             f.write(f"edge:{edge}\n")
 
 
@@ -90,7 +131,7 @@ def main() -> None:
     ends = find_corridor_ends(net, args.street)
     write_flows(args.output, ends, args.begin, args.end, args.vehs_per_hour)
     if args.edges_output:
-        write_edge_selection(args.edges_output, net, args.street)
+        write_edge_selection(args.edges_output, net, args.street, ends)
     for e in ends:
         print(f"{e.direction}: {e.from_edge} -> {e.to_edge}")
 

@@ -36,6 +36,20 @@ class Advice:
     window: GreenWindow | None  # a célzott zöld ablak
 
 
+def apply_queue(windows: list[GreenWindow], queued_vehicles: int, headway_s: float) -> list[GreenWindow]:
+    """Sorhossz-tudatos ablakok: a lámpa előtt álló sor feloldódási ideje a zöld elejéhez adódik.
+
+    A sor `queued_vehicles` járműve zöldre váltáskor (vagy ha már zöld van, mostantól) `headway_s`
+    másodpercenként hagyja el a stopvonalat, így a mi járművünk számára a zöld ennyivel később
+    „kezdődik”. Az ablak vége nem változik; ha a sor az egész ablakot kitölti, az ablak kiesik.
+    """
+    if queued_vehicles <= 0:
+        return windows
+    discharge = queued_vehicles * headway_s
+    shifted = [GreenWindow(w.start + discharge, w.end) for w in windows]
+    return [w for w in shifted if w.start < w.end]
+
+
 def speed_band(distance_m: float, window: GreenWindow, v_min: float, v_max: float) -> tuple[float, float]:
     """Az a [lo, hi] sebességsáv, amellyel a jármű az ablakon belül ér a stopvonalhoz."""
     hi = v_max if window.start <= 0 else min(v_max, distance_m / window.start)

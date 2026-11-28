@@ -94,3 +94,12 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Commitok:** `a5ada2c` – `M6: eredményábrák (tér–idő, penetráció, sebességprofil, hatótáv/kommunikáció, felszerelt bontás)`
 - **Ráfordított idő:** 3 óra
 - **Állapot:** kész
+
+## 2026-11-28 · M7 – Folyosó-kiterjesztés és sorhossz-tudatos GLOSA
+- **Mit csináltunk:** (1) A folyosó-flow-k mostantól mind a 6 lámpán áthaladnak (Barni döntése alapján). A `make_corridor_flows.py` `extend_before` és `extend_after` függvénye a szélső lámpás csomópontokon túl, a Balmazújvárosi úttól a Hadházi útig viszi a flow-t (2,14 km). Az FCD-szűrő is bővült. (2) Elkészült a sorhossz-tudatos GLOSA: a `glosa.apply_queue` a sor feloldódási idejét (álló járművek × 2 s) a zöld ablakok elejéhez adja, a `SignalTiming.queue_length` a link bejövő sávján méri a sort. Bekapcsolás: `glosa.use_queue`, illetve `--queue`. (3) Új kísérleti változatok (S6, S6_vmin3), a teljes mátrix újrafutott (160 futás, 159 s), az ábrák újragenerálódtak, új a `fig_sorhossz.png`. 31 teszt zöld. Dokumentáció: `docs/M7_sorhossz.md`, `docs/EREDMENYEK.md` (új számok).
+- **Döntések (és miért):** A folyosó-kiterjesztés általános szabály (lámpás végcsomópont esetén egy él hosszabbítás a folyosó irányában), nem kézzel beírt él-ID. A sor modellje egyszerű és tesztelhető: az ablak eleje eltolódik, a vége nem; amit a sor teljesen kitölt, az az ablak kiesik. A sort az álló járművek számával mérjük, a jármű link-indexéhez tartozó bejövő sávon.
+- **Problémák és megoldások:** Az időveszteség (timeLoss) a beépített GLOSA-nál félrevezetően alacsony (74 s vs. 97 s), mert az eszköz a sebességszorzót emeli, és ezzel a SUMO viszonyítási alapját is. A két rendszert ezért a menetidővel hasonlítjuk össze (azonos). Ezt dokumentáltuk.
+- **Eredmények (5 seed, 6 lámpa):** S0: 2,67 megállás, 66,4 s várakozás. Saját 100%, v_min 3: 1,17 (−56%), 24,6 s (−63%). Beépített 100%, v_min 3: 1,07 (−60%), 33,0 s (−50%). Sorhossz-tudatos: 25–75%-on −6% megállás (a V2X-es autóknál 25%-on −13%), 100%-on nincs hatás. A sima autók 75%-nál −32%. 2 s késés: a CO₂ +7,4%.
+- **Commitok:** `M7: folyosó kiterjesztése mind a 6 lámpára, sorhossz-tudatos GLOSA, újrafuttatott mátrix`
+- **Ráfordított idő:** 4 óra
+- **Állapot:** kész

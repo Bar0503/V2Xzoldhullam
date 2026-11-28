@@ -50,6 +50,8 @@ class GlosaConfig:
     max_speed_factor: float
     horizon_cycles: float
     speed_tolerance: float
+    use_queue: bool
+    saturation_headway_s: float
 
 
 @dataclass(frozen=True)
@@ -124,6 +126,8 @@ def config_from_dict(raw: dict[str, Any]) -> Config:
             float(gl["max_speed_factor"]),
             float(gl["horizon_cycles"]),
             float(gl["speed_tolerance"]),
+            bool(gl["use_queue"]),
+            float(gl["saturation_headway_s"]),
         ),
         measurement=MeasurementConfig(
             Path(meas["output_root"]),

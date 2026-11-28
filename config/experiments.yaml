@@ -11,6 +11,7 @@ fcd_runs:
   - {scenario: S0, seed: 1}
   - {scenario: S1, penetration: 1.0, seed: 1}
   - {scenario: S1_vmin3, penetration: 1.0, seed: 1}
+  - {scenario: S6_vmin3, penetration: 1.0, seed: 1}
 
 scenarios:
   S0:                       # alapeset: nincs V2X
@@ -34,3 +35,10 @@ scenarios:
     penetration: [0.25, 0.5, 0.75, 1.0]
     v_min: [3.0]
     builtin: [true]
+  S6:                       # M7: sorhossz-tudatos saját GLOSA
+    penetration: [0.25, 0.5, 0.75, 1.0]
+    use_queue: [true]
+  S6_vmin3:
+    penetration: [0.25, 0.5, 0.75, 1.0]
+    v_min: [3.0]
+    use_queue: [true]

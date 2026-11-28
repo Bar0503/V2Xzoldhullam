@@ -25,7 +25,7 @@ METRICS = [
     "accel_std_ms2",
     "green_arrival_rate",
 ]
-SCENARIO_ORDER = ["S0", "S1", "S1_vmin3", "S2", "S3", "S4", "S4_vmin3"]
+SCENARIO_ORDER = ["S0", "S1", "S1_vmin3", "S2", "S3", "S4", "S4_vmin3", "S6", "S6_vmin3"]
 
 
 def collect(root: Path) -> pd.DataFrame:
@@ -45,6 +45,7 @@ def collect(root: Path) -> pd.DataFrame:
                 "delay_steps": params["v2x"]["delay_steps"],
                 "v_min": params["glosa"]["min_speed"],
                 "builtin": params["glosa"]["builtin"],
+                "use_queue": params["glosa"].get("use_queue", False),
                 **json.loads(metrics_file.read_text(encoding="utf-8")),
             }
         )
@@ -54,7 +55,7 @@ def collect(root: Path) -> pd.DataFrame:
 
 
 def summarize(runs: pd.DataFrame) -> pd.DataFrame:
-    keys = ["scenario", "variant", "penetration", "range_m", "packet_loss", "delay_steps", "v_min", "builtin"]
+    keys = ["scenario", "variant", "penetration", "range_m", "packet_loss", "delay_steps", "v_min", "builtin", "use_queue"]
     grouped = runs.groupby(keys, dropna=False)
     summary = grouped[METRICS].agg(["mean", "std"])
     summary.columns = [f"{metric}_{stat}" for metric, stat in summary.columns]

@@ -59,6 +59,13 @@ class SignalTiming:
         self._states = [phase.state for phase in logic.phases]
         self._durations = [phase.duration for phase in logic.phases]
         self.cycle_s = sum(self._durations)
+        # link-index -> a stopvonal előtti (bejövő) sáv; ezen mérjük a sort
+        self._approach_lane = [links[0][0] if links else "" for links in traci.trafficlight.getControlledLinks(tls_id)]
+
+    def queue_length(self, link_index: int) -> int:
+        """Hány jármű áll (< 0,1 m/s) a link bejövő sávján, azaz a stopvonal előtti sorban."""
+        lane = self._approach_lane[link_index]
+        return traci.lane.getLastStepHaltingNumber(lane) if lane else 0
 
     def windows(self, link_index: int, horizon_cycles: float) -> list[GreenWindow]:
         now = traci.simulation.getTime()

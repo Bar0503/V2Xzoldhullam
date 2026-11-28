@@ -21,7 +21,7 @@ Négy sorozat: saját és beépített GLOSA, mindkettő v_min 5 és 3 m/s-mal. A
 
 ![Sebességprofil](media/fig_sebessegprofil.png)
 
-Ugyanaz a jármű (a flow-k mindkét futásban azonosak) GLOSA nélkül és GLOSA-val. Azt a keleti irányú járművet választja ki magától, amelynél a GLOSA a legtöbb megállást spórolta meg. GLOSA nélkül a jármű az L1, az L2 és az L3 előtt is (majdnem) megáll. GLOSA-val az L1-en és az L3-on lassítás nélkül halad át. Az L2 előtt lépcsőzetesen kb. 29, majd 21 km/h-ra lassít, az L4 előtt kb. 12 km/h-ra. Az L2 és az L4 előtti rövid, mély beesés a lámpa előtt még el nem oszlott sor miatt van, amit az algoritmus nem lát (lásd a korlátokat; ez a sorhossz-tudatos GLOSA motivációja).
+Ugyanaz a jármű (a flow-k mindkét futásban azonosak) GLOSA nélkül és GLOSA-val. A szkript azt a keleti irányú járművet választja ki magától, amelynél a GLOSA a legtöbb megállást spórolta meg (a jelenlegi futásokban `corridor_EB.147`). GLOSA nélkül a jármű a 6 lámpából 5 előtt megáll (0 km/h). GLOSA-val a piros lámpák előtt lépcsőzetesen 25, 21, illetve 12 km/h körülire lassít, és egyszer sem áll meg. A stopvonal előtti rövid beesések a még el nem oszlott sor miatt vannak, ez volt az M7-es sorhossz-tudatos GLOSA motivációja.
 
 ## 4. Hatótáv és zavart kommunikáció
 
@@ -38,19 +38,23 @@ A folyosójárművek a tripinfo `vType` mezője alapján két csoportra bontva (
 
 | Penetráció | V2X-es: megállás / jármű | Felszerelés nélküli: megállás / jármű |
 | --- | --- | --- |
-| 0% | – | 2,47 |
-| 25% | 2,31 ± 0,10 | 2,38 ± 0,06 |
-| 50% | 1,94 ± 0,18 | 2,17 ± 0,04 |
-| 75% | 1,45 ± 0,10 | 1,79 ± 0,16 (−28%) |
-| 100% | 1,06 ± 0,03 | – |
+| 0% | – | 2,67 |
+| 25% | 2,31 ± 0,05 | 2,55 ± 0,05 (−4%) |
+| 50% | 1,93 ± 0,11 | 2,25 ± 0,11 (−16%) |
+| 75% | 1,50 ± 0,08 | 1,82 ± 0,05 (−32%) |
+| 100% | 1,17 ± 0,04 | – |
 
-**Igen, profitálnak.** A felszerelés nélküli autó is ritkábban áll meg, ha több V2X-es autó van körülötte, mert a lassan begördülő V2X-es autó mögött ő is lassan gördül. 75%-nál a sima autók megállásszáma 28%-kal kisebb, mint az alapesetben. v_min 5 mellett ugyanez a hatás kisebb, de ott is látszik (2,47 → 2,11).
+**Igen, profitálnak.** A felszerelés nélküli autó is ritkábban áll meg, ha több V2X-es autó van körülötte, mert a lassan begördülő V2X-es autó mögött ő is lassan gördül. 75%-nál a sima autók megállásszáma 32%-kal kisebb, mint az alapesetben. v_min 5 mellett ez a hatás kisebb.
 
-## Fontos pontosítás: a folyosó 4 lámpán halad át
+## 6. Sorhossz-tudatos GLOSA (M7)
 
-Az ábrák készítése közben derült ki, hogy a folyosó-flow-k (`corridor_EB`, `corridor_WB`) útvonala a Füredi út **6 lámpás csomópontja közül 4-en halad át**. A két szélsőnél (a nyugati `cluster_1499371512…` és a keleti, sokágú `cluster_11392612722…`) a flow csak mellettük indul, illetve ér véget. Ennek oka, hogy a `make_corridor_flows.py` a „Füredi út” nevű élek közül a legszélsőket választotta, és ezek a két végcsomópont után kezdődnek, illetve előttük végződnek. RSU mind a 6 csomópontnál áll, de a mért járművek csak 4-et érintenek. Egy jármű 4 áthaladása adja az 1600 áthaladást 400 járműre.
+![Sorhossz-tudatos GLOSA](media/fig_sorhossz.png)
 
-A korábbi dokumentumok „6 lámpás folyosó” megfogalmazása tehát pontatlan. A számok helyesek, de 4 lámpára vonatkoznak. A folyosó kiterjesztése mind a 6 lámpára egy lehetséges következő lépés. Ez a forgalmi eredményeket megváltoztatná, és a teljes mátrix újrafuttatását igényelné (kb. 2 perc).
+Lásd: [M7_sorhossz.md](M7_sorhossz.md). Az időveszteség a beépített eszköznél azért alacsonyabb, mert az a sebességszorzót emeli, és ezzel a SUMO viszonyítási alapját is. Ezért ez a mérőszám a két rendszer között nem összevethető, a menetidő igen (azonos).
+
+## Pontosítás: a folyosó lámpái
+
+Az M6 első változatában derült ki, hogy a folyosó-flow-k a Füredi út 6 lámpás csomópontja közül csak 4-en haladtak át: a két szélső csomópont mellett indultak, illetve értek véget. Ezt az M7-ben javítottuk (a flow-k mostantól a Balmazújvárosi úttól a Hadházi útig mennek, irányonként mind a 6 lámpán át). Az ábrák és az [EREDMENYEK.md](EREDMENYEK.md) számai már a javított, 6 lámpás folyosóra vonatkoznak.
 
 ## Stílus
 

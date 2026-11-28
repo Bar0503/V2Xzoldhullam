@@ -225,6 +225,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--v-min", type=float, dest="v_min", help="felülírja: glosa.min_speed (m/s)")
     parser.add_argument("--builtin", action="store_true", help="a SUMO beépített device.glosa-ja a saját helyett")
     parser.add_argument("--no-fcd", action="store_true", help="méréskor ne írjon FCD-t (kisebb kimenet)")
+    parser.add_argument("--queue", action="store_true", help="sorhossz-tudatos GLOSA (glosa.use_queue)")
     parser.add_argument("--record", metavar="FORGATÓKÖNYV", help="mérés: kimenetek az output/<név>/... mappába")
     return parser.parse_args()
 
@@ -244,6 +245,8 @@ def main() -> None:
         cfg = dataclasses.replace(cfg, glosa=dataclasses.replace(cfg.glosa, min_speed=args.v_min))
     if args.builtin:
         cfg = dataclasses.replace(cfg, glosa=dataclasses.replace(cfg.glosa, builtin=True))
+    if args.queue:
+        cfg = dataclasses.replace(cfg, glosa=dataclasses.replace(cfg.glosa, use_queue=True))
     summary = run(cfg, args.gui, track=args.track, record=args.record, fcd=not args.no_fcd)
     print(
         f"Lépések: {summary.steps} | V2X-es jármű: {summary.equipped_total} | "
