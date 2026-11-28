@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -116,7 +117,9 @@ def run(
     variant: str | None = None,
     fcd: bool = True,
     verbose: bool = True,
+    on_step: Callable[[float], None] | None = None,
 ) -> RunSummary:
+    """Egy teljes futás. `on_step(idő)` minden lépés végén meghívódik (pl. képkockamentés a demóhoz)."""
     if gui and USE_LIBSUMO:
         raise SystemExit("A GUI-hoz TraCI kell: futtasd V2X_LIBSUMO nélkül")
     rsus = place_rsus(cfg.scenario.net_file, cfg.rsu.scope, cfg.scenario.corridor_street)
@@ -195,6 +198,8 @@ def run(
             summary.advice_steps.update(a.state for a in advices.values())
             if collector:
                 collector.step(list(departed), arrived)
+            if on_step:
+                on_step(traci.simulation.getTime())
     finally:
         traci.close()
 
