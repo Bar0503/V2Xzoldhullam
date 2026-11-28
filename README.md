@@ -9,7 +9,7 @@ SUMO-forgalomszimuláció Debrecen belvárosának valós térképén. Útmenti e
 | Mérföldkő | Állapot |
 | --- | --- |
 | M0 – Környezet | kész |
-| M1 – Debreceni hálózat | következik |
+| M1 – Debreceni hálózat | folyamatban (próbaimport kész) |
 
 Részletek: [docs/M0_kornyezet.md](docs/M0_kornyezet.md), haladási napló: [docs/NAPLO.md](docs/NAPLO.md).
 

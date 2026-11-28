@@ -31,3 +31,12 @@ Bejegyzés sablonja (minden munkamenet végén egy új blokk a fájl végére):
 - **Commitok:** `c54f9dc` – `M0: környezet (SUMO 1.28 pip/venv, setup szkript, TraCI hello world)`
 - **Ráfordított idő:** 2,5 óra
 - **Állapot:** kész
+
+## 2026-11-28 · M1 – Debreceni hálózat (próbaimport)
+- **Mit csináltunk:** Három jelölt területet töltöttünk le `osmGet.py`-jal (belváros a Petőfi tér és a Kálvin tér között, Böszörményi út környéke, Egyetem sugárút), és ugyanazokkal a netconvert-opciókkal hálózatot építettünk belőlük (`--junctions.join`, `--tls.guess-signals`, `--tls.discard-simple`, `--tls.join`, `--tls.default-type static`, csak személyautós élek). Megszámoltuk a lámpákat, és megmértük, milyen sűrűn követik egymást a fő tengely mentén. A két jobb jelöltön 30 perces véletlen forgalommal (randomTrips, seed 42) teszteltünk. Az ábra: `docs/media/m1_probaimport.png`.
+- **Eredmények:** belváros: 34 lámpa, de nincs összefüggő folyosó (a Piac utca kb. 500 m, 3 lámpa). Böszörményi út környéke: 27 lámpa, két egyenes, kb. 1,5–1,6 km-es tengely, mindkettőn 6 lámpa. Egyetem sugárút: csak 5 lámpa, ezért kiesett. A 30 perces próbán egyik hálózaton sem volt teleportálás.
+- **Döntések (és miért):** A Böszörményi úti területet javasoljuk megtartani, mert ott van egyenes, 1,5 km-es, sok lámpás tengely, ami a GLOSA-hoz és a tér–idő diagramhoz kell. A folyosó kiválasztása (Füredi út vagy Böszörményi út) Barni döntésére vár.
+- **Problémák és megoldások:** Az Overpass-letöltés lassú volt (területenként kb. 6 perc), két területnél újra kellett próbálni, ezért a nyers OSM-fájlt (gzip-pel tömörítve) a repóba tesszük. Az utcanevekhez kell a `--output.street-names` opció. A sumolib geokoordináta-átváltásához `pyproj` kellene, ezt egyelőre nem használjuk.
+- **Commitok:** `M1: próbaimport eredménye és terv`
+- **Ráfordított idő:** 1,5 óra
+- **Állapot:** folyamatban
